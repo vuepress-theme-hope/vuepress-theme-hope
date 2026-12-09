@@ -31,13 +31,13 @@
     "test": "vitest --coverage"
   },
   "devDependencies": {
-    "@lerna-lite/cli": "5.9.0",
-    "@lerna-lite/publish": "5.9.0",
+    "@lerna-lite/cli": "5.9.1",
+    "@lerna-lite/publish": "5.9.1",
     "@mr-hope/tsconfig": "0.0.4",
     "@mr-hope/verify-commit-message": "0.1.1",
-    "@types/node": "22.20.5",
+    "@types/node": "22.20.7",
     "@types/webpack-env": "1.18.8",
-    "@vitest/coverage-istanbul": "5.1.1",
+    "@vitest/coverage-istanbul": "5.1.2",
     "@vue/test-utils": "catalog:",
     "@vuepress/test-utils": "catalog:vuepress",
     "conventional-changelog-conventionalcommits": "10.4.1",
@@ -47,20 +47,20 @@
     "markdownlint-cli2": "0.24.2",
     "nano-staged": "1.0.2",
     "oxc-config-hope": "0.3.15",
-    "oxfmt": "0.79.0",
-    "oxlint": "1.94.0",
-    "oxlint-tsgolint": "7.0.2008",
+    "oxfmt": "0.82.0",
+    "oxlint": "1.97.0",
+    "oxlint-tsgolint": "7.0.2009",
     "picocolors": "1.1.1",
     "publint": "0.3.25",
     "rimraf": "6.1.4",
     "serve": "14.2.8",
-    "stylelint": "18.1.0",
+    "stylelint": "18.2.0",
     "stylelint-config-hope": "13.0.0",
-    "tsdown": "0.23.7",
+    "tsdown": "0.23.8",
     "typescript": "catalog:",
     "unrun": "0.3.1",
     "vite": "8.3.8",
-    "vitest": "5.1.1",
+    "vitest": "5.1.2",
     "vuepress": "catalog:vuepress"
   },
   "nano-staged": {
@@ -76,7 +76,7 @@
   "devEngines": {
     "packageManager": {
       "name": "pnpm",
-      "version": "12.21.0",
+      "version": "12.23.0",
       "onFail": "download"
     },
     "runtime": {

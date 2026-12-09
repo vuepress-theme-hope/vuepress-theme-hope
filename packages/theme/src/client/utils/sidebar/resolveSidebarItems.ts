@@ -1,11 +1,11 @@
 import { isArray, isPlainObject, isString, keys, startsWith } from "@vuepress/helper/client";
+import { resolvePrefix } from "@vuepress/theme-helper/client";
+import { getSidebarStructure } from "@vuepress/theme-helper/client/sidebar";
 import { resolveRoute } from "vuepress/client";
 
-import { sidebarData } from "@temp/theme-hope/sidebar.js";
 import type { SidebarGroupItem, SidebarItem, SidebarLinkItem } from "@theme-hope/typings/sidebar";
 import { isLinkInternal } from "@theme-hope/utils/isLinkInternal";
 import { resolveLinkInfo } from "@theme-hope/utils/resolveLinkInfo";
-import { resolvePrefix } from "@theme-hope/utils/resolvePrefix";
 
 import type {
   SidebarArrayOptions,
@@ -45,7 +45,10 @@ export const resolveSidebarItem = (
   if ("children" in config) {
     const prefix = resolvePrefix(pathPrefix, config.prefix);
 
-    const children = config.children === "structure" ? sidebarData[prefix] : config.children;
+    const children =
+      config.children === "structure"
+        ? getSidebarStructure<SidebarItemOptions>(prefix)
+        : config.children;
 
     return {
       ...config,
@@ -93,7 +96,8 @@ export const resolveMultiSidebarItems = ({
       const matched = config[base];
 
       return resolveArraySidebarItems({
-        config: matched === "structure" ? sidebarData[base] : matched || [],
+        config:
+          matched === "structure" ? getSidebarStructure<SidebarItemOptions>(base) : matched || [],
         prefix: base,
       });
     }
@@ -130,7 +134,7 @@ export const resolveSidebarItems = ({
   // Resolve sidebar items according to the config
   config === "structure"
     ? resolveArraySidebarItems({
-        config: sidebarData[routeLocale],
+        config: getSidebarStructure<SidebarItemOptions>(routeLocale),
         prefix: routeLocale,
       })
     : isArray(config)

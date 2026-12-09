@@ -32,7 +32,7 @@ vi.mock(import("@vueuse/core"), async (): Promise<Record<string, unknown>> => {
 });
 
 const darkModeClientConfig = (canToggle: boolean): ClientConfig => ({
-  enhance: ({ app }) => {
+  enhance: ({ app }): void => {
     app.provide(darkModeSymbol, {
       canToggle: computed(() => canToggle),
       config: computed<DarkModeOptions>(() => "switch"),

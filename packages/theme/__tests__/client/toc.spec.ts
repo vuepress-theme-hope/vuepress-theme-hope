@@ -90,10 +90,12 @@ describe("toc", () => {
     expect(wrapper.find(".vp-toc-wrapper").classes()).not.toContain("open");
 
     await wrapper.find(".vp-toc-toggle").trigger("click");
+
     expect(wrapper.find(".vp-toc-wrapper").classes()).toContain("open");
     expect(wrapper.find(".vp-toc-toggle").attributes("aria-expanded")).toBe("true");
 
     await wrapper.find(".vp-toc-toggle").trigger("click");
+
     expect(wrapper.find(".vp-toc-wrapper").classes()).not.toContain("open");
 
     wrapper.unmount();

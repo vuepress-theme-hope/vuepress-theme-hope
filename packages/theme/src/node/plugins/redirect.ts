@@ -6,7 +6,7 @@ import type { Plugin } from "vuepress/core";
 /**
  * Resolve options for `@vuepress/plugin-redirect`
  *
- * @param options Redirect plugin options or a boolean to enable it with default options
+ * @param options - Redirect plugin options or a boolean to enable it with default options
  * @returns Redirect plugin instance or null
  */
 export const getRedirectPlugin = (options?: RedirectPluginOptions | boolean): Plugin | null => {

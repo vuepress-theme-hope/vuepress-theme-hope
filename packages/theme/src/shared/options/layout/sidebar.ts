@@ -1,48 +1,4 @@
-import type { ThemeNormalPageFrontmatter } from "../../frontmatter/index.js";
-import type { ThemePageData } from "../../page.js";
 import type { SidebarOptions } from "../../sidebar.js";
-
-export interface SidebarFileInfo {
-  type: "file";
-  filename: string;
-
-  title: string;
-  order: number | null;
-  path?: string | null;
-
-  frontmatter: ThemeNormalPageFrontmatter;
-  pageData: ThemePageData;
-}
-
-export interface SidebarDirInfo {
-  type: "dir";
-  dirname: string;
-  children: SidebarInfo[];
-
-  title: string;
-  order: number | null;
-
-  groupInfo: {
-    icon?: string;
-    expanded?: boolean;
-    collapsible?: boolean;
-    link?: string;
-  };
-
-  frontmatter: ThemeNormalPageFrontmatter | null;
-  pageData: ThemePageData | null;
-}
-
-export type SidebarInfo = SidebarFileInfo | SidebarDirInfo;
-
-export type SidebarSorterKeyword = "readme" | "order" | "date" | "date-desc" | "filename" | "title";
-
-export type SidebarSorterFunction = (infoA: SidebarInfo, infoB: SidebarInfo) => number;
-
-export type SidebarSorter =
-  | SidebarSorterFunction
-  | SidebarSorterKeyword
-  | (SidebarSorterKeyword | SidebarSorterFunction)[];
 
 export interface SidebarLocaleOptions {
   /**
@@ -59,3 +15,12 @@ export interface SidebarLocaleOptions {
    */
   sidebar?: SidebarOptions;
 }
+
+export type {
+  SidebarDirInfo,
+  SidebarFileInfo,
+  SidebarInfo,
+  SidebarSorter,
+  SidebarSorterFunction,
+  SidebarSorterKeyword,
+} from "@vuepress/theme-helper/shared";

@@ -1,5 +1,17 @@
-export * from "./getSidebarInfo.js";
-export * from "./getSidebarSorter.js";
-export * from "./getStructureInfo.js";
-export * from "./getTitleFromFilename.js";
-export * from "./prepareSidebarData.js";
+export {
+  getSidebarInfo,
+  getSidebarSorter,
+  getSidebarStructureData,
+  getTitleFromFilename,
+  getStructureInfo,
+  sidebarDateDescSorter,
+  sidebarDateSorter,
+  sidebarFilenameSorter,
+  sidebarOrderSorter,
+  sidebarReadmeSorter,
+  sidebarTitleSorter,
+  type SidebarStructureData,
+  type SidebarStructureItem,
+} from "@vuepress/theme-helper";
+
+export * from "./sidebarHelper.js";

@@ -62,10 +62,12 @@ describe("appearance button", () => {
     const button = wrapper.find("button.vp-appearance-button");
 
     await button.trigger("click");
+
     expect(button.attributes("aria-expanded")).toBe("true");
     expect(button.classes()).toContain("open");
 
     await button.trigger("click");
+
     expect(button.attributes("aria-expanded")).toBe("false");
     expect(button.classes()).not.toContain("open");
 

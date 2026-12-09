@@ -25,7 +25,7 @@
     "@docs/shared": "workspace:*",
     "@iconify-json/fa7-brands": "^1.2.4",
     "@iconify-json/fa7-solid": "^1.2.5",
-    "@iconify-json/lucide": "^1.2.153",
+    "@iconify-json/lucide": "^1.2.165",
     "@markmap/parse": "catalog:",
     "@markmap/plugin-math": "catalog:",
     "@markmap/render": "catalog:",

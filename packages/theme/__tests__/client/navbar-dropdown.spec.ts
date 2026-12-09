@@ -74,13 +74,16 @@ describe("navbar dropdown", () => {
     const title = wrapper.find("button.vp-dropdown-title");
 
     await title.trigger("click", { detail: 1 });
+
     expect(dropdown.classes()).toContain("open");
 
     await title.trigger("click", { detail: 0 });
+
     expect(dropdown.classes()).not.toContain("open");
     expect(title.attributes("aria-expanded")).toBe("false");
 
     await title.trigger("click", { detail: 0 });
+
     expect(dropdown.classes()).toContain("open");
     expect(title.attributes("aria-expanded")).toBe("true");
 
@@ -128,6 +131,7 @@ describe("navbar dropdown", () => {
     const wrapper = await mountDropdown();
 
     await wrapper.find("button.vp-dropdown-title").trigger("click", { detail: 0 });
+
     expect(wrapper.find(".vp-dropdown-wrapper").classes()).toContain("open");
 
     const lastSubitem = wrapper.findAll(".vp-dropdown-subitem a").at(-1)!;

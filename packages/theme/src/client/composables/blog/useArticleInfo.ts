@@ -37,10 +37,14 @@ export const useArticleCategory = (info: Ref<ArticleInfoData>): CategoryRef => {
   const categoryMap = useCategoryMap();
 
   return computed(() =>
-    getCategory(info.value.category).map((name) => ({
-      name,
-      path: categoryMap.value.map[name].path,
-    })),
+    getCategory(info.value.category).map((name) => {
+      const matched = categoryMap.value.map[name];
+
+      // The map key can differ from the page's raw category name when two names
+      // slugify to the same path, in which case the page name only appears in the
+      // merged entry's route.
+      return { name, path: matched ? matched.path : "" };
+    }),
   );
 };
 
@@ -50,10 +54,14 @@ export const useArticleTag = (info: Ref<ArticleInfoData>): TagRef => {
   const tagMap = useTagMap();
 
   return computed(() =>
-    getTag(info.value.tag).map((name) => ({
-      name,
-      path: tagMap.value.map[name].path,
-    })),
+    getTag(info.value.tag).map((name) => {
+      const matched = tagMap.value.map[name];
+
+      // The map key can differ from the page's raw tag name when two names
+      // slugify to the same path, in which case the page name only appears in the
+      // merged entry's route.
+      return { name, path: matched ? matched.path : "" };
+    }),
   );
 };
 

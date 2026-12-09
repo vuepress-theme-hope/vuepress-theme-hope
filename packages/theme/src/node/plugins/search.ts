@@ -62,9 +62,9 @@ try {
  * `@vuepress/plugin-meilisearch`, `@vuepress/plugin-orama`, `@vuepress/plugin-search` and
  * `@vuepress/plugin-slimsearch`
  *
- * @param app VuePress app instance
- * @param themeData Theme data
- * @param plugins Theme plugins options
+ * @param app - VuePress app instance
+ * @param themeData - Theme data
+ * @param plugins - Theme plugins options
  * @returns Search plugin instance or null
  */
 // oxlint-disable-next-line max-statements
