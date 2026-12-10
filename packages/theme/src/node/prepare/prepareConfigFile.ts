@@ -7,7 +7,20 @@ import { BUNDLE_FOLDER, CLIENT_FOLDER } from "../utils.js";
 
 const scrollBehaviorCode = `\
     const { currentRoute } = router;
-    const { scrollBehavior } = router.options;
+
+    // The theme's default scroll behavior, also used to detect whether the
+    // site has replaced it with a custom one.
+    const themeScrollBehavior = async (to, _from, savedPosition) => {
+      await scrollPromise.wait();
+
+      if (savedPosition) return savedPosition;
+      if (to.hash) return { el: to.hash };
+
+      return { top: 0 };
+    };
+
+    const hasCustomScrollBehavior = () =>
+      router.options.scrollBehavior !== themeScrollBehavior;
 
     // VuePress rc.32+ restores the scroll position right after the route
     // changes, before the page transition has inserted the new page. For a
@@ -15,110 +28,128 @@ const scrollBehaviorCode = `\
     // the restoration scrolls to the top of the page, where
     // active-header-links clears the hash. Skip that restoration, and
     // restore the anchor ourselves once the new page has been inserted.
-    if (!scrollBehavior) {
-      let pendingAnchor = "";
+    let pendingAnchor = "";
+    let pendingPath = "";
+    let pendingToken = 0;
 
-      const isCrossPageHash = (location) =>
-        Boolean(location.hash) &&
-        location.path !== currentRoute.value.path &&
-        currentRoute.value.matched.length > 0;
+    const clearPendingAnchor = () => {
+      pendingAnchor = "";
+      pendingPath = "";
+      pendingToken += 1;
+    };
 
-      for (const method of ["push", "replace"]) {
-        const navigate = router[method].bind(router);
+    const isCrossPageHash = (location) =>
+      Boolean(location.hash) &&
+      location.path !== currentRoute.value.path &&
+      currentRoute.value.matched.length > 0;
 
-        router[method] = (to, ...args) => {
-          const location = router.resolve(to);
+    // Clear the pending anchor when a navigation never reaches afterEach,
+    // e.g. when a route component fails to load.
+    router.onError((_error, to) => {
+      if (!pendingAnchor) return;
+      if (to && (to.path !== pendingPath || to.hash !== pendingAnchor)) return;
 
-          // The page transition has not inserted the new page yet, so
-          // active-header-links would derive the hash from the old page and
-          // the previous scroll position. Ignore those updates until the
-          // anchor has been restored.
-          if (
-            method === "replace" &&
-            pendingAnchor &&
-            location.path === currentRoute.value.path &&
-            location.hash !== pendingAnchor
-          )
-            return Promise.resolve();
+      clearPendingAnchor();
+    });
 
-          if (isCrossPageHash(location)) {
-            pendingAnchor = location.hash;
+    for (const method of ["push", "replace"]) {
+      const navigate = router[method].bind(router);
 
-            return navigate(
-              withoutScrollRestoration({
-                path: location.path,
-                query: location.query,
-                hash: location.hash,
-                state: typeof to === "object" ? to.state : undefined,
-              }),
-              ...args,
-            );
-          }
+      router[method] = (to, ...args) => {
+        if (hasCustomScrollBehavior()) return navigate(to, ...args);
 
-          return navigate(to, ...args);
-        };
+        const location = router.resolve(to);
+
+        // The page transition has not inserted the new page yet, so
+        // active-header-links would derive the hash from the old page and
+        // the previous scroll position. Ignore those updates until the
+        // anchor has been restored.
+        if (
+          method === "replace" &&
+          pendingAnchor &&
+          location.path === currentRoute.value.path &&
+          location.hash !== pendingAnchor
+        )
+          return Promise.resolve();
+
+        if (isCrossPageHash(location)) {
+          pendingAnchor = location.hash;
+          pendingPath = location.path;
+          pendingToken += 1;
+
+          return navigate(
+            withoutScrollRestoration({
+              path: location.path,
+              query: location.query,
+              hash: location.hash,
+              state: typeof to === "object" ? to.state : undefined,
+            }),
+            ...args,
+          );
+        }
+
+        return navigate(to, ...args);
+      };
+    }
+
+    router.afterEach(async (to, _from, failure) => {
+      if (!pendingAnchor || hasCustomScrollBehavior()) {
+        clearPendingAnchor();
+
+        return;
       }
 
-      router.afterEach(async (to, _from, failure) => {
-        if (!pendingAnchor) return;
+      const hash = pendingAnchor;
+      const token = pendingToken;
 
-        const hash = pendingAnchor;
+      if (failure || to.hash !== hash) {
+        if (pendingToken === token) clearPendingAnchor();
 
-        if (failure || to.hash !== hash) {
-          if (pendingAnchor === hash) pendingAnchor = "";
+        return;
+      }
 
-          return;
-        }
+      // Wait for the page transition to insert the new page, then restore
+      // the anchor before pending hash updates are accepted again.
+      await nextTick();
+      await scrollPromise.wait();
 
-        // Wait for the page transition to insert the new page, then restore
-        // the anchor before pending hash updates are accepted again.
-        await nextTick();
-        await scrollPromise.wait();
+      if (pendingToken !== token) return;
 
-        if (pendingAnchor !== hash) return;
+      clearPendingAnchor();
 
-        pendingAnchor = "";
+      let element = null;
 
-        // The hash may be URI-encoded, so also try the decoded value.
-        let element = null;
+      if (typeof document !== "undefined") {
+        element = document.getElementById(hash.slice(1));
 
-        if (typeof document !== "undefined") {
-          element = document.getElementById(hash.slice(1));
-
-          if (!element) {
-            try {
-              element =
-                document.querySelector(hash) ||
-                document.getElementById(decodeURIComponent(hash.slice(1)));
-            } catch {
-              // ignore invalid selectors or URI sequences
-            }
+        if (!element) {
+          try {
+            element = document.getElementById(decodeURIComponent(hash.slice(1)));
+          } catch {
+            // ignore invalid URI sequences
           }
         }
+      }
 
-        // A broken anchor should still land at the top of the new page.
-        if (element)
-          element.scrollIntoView({ behavior: "instant", block: "start" });
-        else window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-      });
-    }
+      // A broken anchor should still land at the top of the new page.
+      if (element)
+        element.scrollIntoView({ behavior: "instant", block: "start" });
+      else if (typeof window !== "undefined")
+        window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    });
 
     // Restore the scroll position after the transition ourselves so hash
     // targets exist when they are scrolled into view.
-    router.options.scrollBehavior = scrollBehavior
+    const customScrollBehavior = router.options.scrollBehavior;
+
+    router.options.scrollBehavior = customScrollBehavior
       ? async (...args) => {
           await scrollPromise.wait();
 
-          return scrollBehavior(...args);
+          return customScrollBehavior(...args);
         }
-      : async (to, _from, savedPosition) => {
-          await scrollPromise.wait();
+      : themeScrollBehavior;
 
-          if (savedPosition) return savedPosition;
-          if (to.hash) return { el: to.hash };
-
-          return { top: 0 };
-        };
 `;
 
 export const prepareConfigFile = (
