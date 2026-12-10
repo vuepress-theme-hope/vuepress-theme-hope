@@ -98,9 +98,12 @@ peerDependencyRules:
     "echarts-wordcloud>echarts": "6"
 
 overrides:
+  "cross-spawn@>=7.0.0 <7.1.1": 7.1.2
+  "css-what@>=3.0.0 <8.1.0": 8.1.0
   "glob@>=9.0.0 <14.0.2": 14.0.6
   "katex@>=0.11.0 <0.18.2": 0.19.1
-  "minimatch@>=7.0.0 <11.0.1": 11.0.9
+  "minimatch@>=7.0.0 <11.0.10": 11.0.12
+  "tar@>=7.0.0 <8.0.2": 8.1.6
 
 # virtualStoreType: global
 
@@ -119,6 +122,7 @@ minimumReleaseAgeExclude:
   - "stylelint-config-hope"
   - "vuepress"
   - "vuepress-*"
+  - tar@8.1.6
 minimumReleaseAgeExcludePrune: true
 trustPolicy: no-downgrade
 trustPolicyIgnoreAfter: 720
