@@ -3,15 +3,18 @@ name: Demo Test
 on:
   workflow_call:
     inputs:
-      # controls whether to test demos in all environments
-      strict-checking:
+      # Whether to run the complete matrix
+      full-matrix:
+        description: Test demos with every supported Node.js version on all OSes
         type: boolean
+        default: false
 
 permissions:
   contents: read
 
 jobs:
   test-demos:
+    name: Test demos using ${{ matrix.bundler }} with node ${{ matrix.node }} on ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
@@ -19,9 +22,11 @@ jobs:
           - vite
           - webpack
           - rspack
-    name: Test demos using ${{ matrix.bundler }}
-    runs-on: ubuntu-latest
-    if: inputs.strict-checking == false
+        # Releases test every supported Node.js version on every OS,
+        # other events only need the latest Node.js version on Linux.
+        node: ${{ fromJSON(inputs.full-matrix && '[22, 24, 26]' || '[26]') }}
+        os: ${{ fromJSON(inputs.full-matrix && '["ubuntu-latest", "windows-latest", "macos-latest"]' || '["ubuntu-latest"]') }}
+    runs-on: ${{ matrix.os }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -29,7 +34,7 @@ jobs:
       - name: Install pnpm
         uses: pnpm/setup@v3
         with:
-          runtime: node@^26.13.0
+          runtime: node@${{ matrix.node }}
 
       - name: Install deps
         run: pnpm ci
@@ -46,7 +51,9 @@ jobs:
   test-docs:
     name: Test docs
     runs-on: ubuntu-latest
-    if: inputs.strict-checking == true
+    # Docs are also built by the deploy jobs on pushes to main and on releases,
+    # so this only runs in the release matrix.
+    if: inputs.full-matrix
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -68,43 +75,3 @@ jobs:
         env:
           NODE_OPTIONS: --max_old_space_size=8192
         run: pnpm run docs:vite-build
-
-  strict-test-demos:
-    strategy:
-      fail-fast: false
-      matrix:
-        node:
-          - 22
-          - 24
-          - 26
-        bundler:
-          - vite
-          - webpack
-          - rspack
-        env:
-          - ubuntu-latest
-          - windows-latest
-          - macos-latest
-    name: Test demos using ${{ matrix.bundler }} with node ${{ matrix.node }} on ${{ matrix.env }}
-    runs-on: ${{ matrix.env }}
-    if: inputs.strict-checking == true
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Install pnpm
-        uses: pnpm/setup@v3
-        with:
-          runtime: node@${{ matrix.node }}
-
-      - name: Install deps
-        run: pnpm ci
-
-      - name: Build project
-        run: pnpm run build
-
-      - name: ${{ matrix.bundler }} build test
-        env:
-          NODE_OPTIONS: --max_old_space_size=8192
-        run: |
-          pnpm run -r demo:${{ matrix.bundler }}-build

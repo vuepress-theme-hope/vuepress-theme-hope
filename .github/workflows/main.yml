@@ -15,8 +15,9 @@ jobs:
   test-demos:
     uses: ./.github/workflows/demo-test.yml
     with:
-      # Check demos in all environments when pull request is made to main branch
-      strict-checking: ${{ github.base_ref == 'main' }}
+      # Only releases check demos with every supported Node.js version on all OSes,
+      # other events only check them with the latest Node.js version on Linux
+      full-matrix: ${{ github.ref_type == 'tag' }}
 
   linter-and-unit:
     uses: ./.github/workflows/linter-and-unit-test.yml
