@@ -7,7 +7,7 @@ import type { ThemeData } from "../../shared/index.js";
 /**
  * Resolve options for `@vuepress/plugin-rtl`
  *
- * @param themeData Theme data
+ * @param themeData - Theme data
  * @returns RTL plugin instance or null
  */
 export const getRtlPlugin = (themeData: ThemeData): Plugin | null => {

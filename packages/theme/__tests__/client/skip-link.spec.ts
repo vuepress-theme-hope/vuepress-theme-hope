@@ -82,6 +82,7 @@ describe("skip link", () => {
     const main = wrapper.find("main");
 
     await wrapper.find("a.vp-skip-link").trigger("click");
+
     expect(main.attributes("tabindex")).toBe("-1");
 
     await main.trigger("blur");

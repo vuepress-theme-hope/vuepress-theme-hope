@@ -1,5 +1,4 @@
 import { isPlainObject } from "@vuepress/helper";
-import { watch } from "chokidar";
 import type { ThemeFunction } from "vuepress/core";
 import { TemplateRendererOutlet, path } from "vuepress/utils";
 
@@ -15,9 +14,9 @@ import { extendsBundlerOptions } from "./extendsBundlerOptions.js";
 import { addFavicon } from "./init/index.js";
 import { getPlugins, usePlugins } from "./plugins/index.js";
 import {
+  createThemeSidebarHelper,
   prepareConfigFile,
   prepareHighLighterScss,
-  prepareSidebarData,
   prepareSocialMediaIcons,
 } from "./prepare/index.js";
 import type { ThemeBehaviorOptions, ThemeOptions } from "./typings/index.js";
@@ -36,7 +35,6 @@ const BEHAVIOR_DEFAULTS = {
  * @param behaviorOptions - Theme behavior options
  * @returns VuePress theme instance
  */
-// oxlint-disable-next-line max-lines-per-function
 export const hopeTheme = (
   themeOptions: ThemeOptions,
   // TODO: Change default value in v2 stable
@@ -72,6 +70,7 @@ export const hopeTheme = (
     const status = getThemeStatus(app, themeOptions);
     const themeData = getThemeData(app, mainThemeOptions, status);
     const icons = status.enableBlog ? getSocialMediaIcons(themeData) : null;
+    const sidebarHelper = createThemeSidebarHelper(themeData, sidebarSorter);
 
     checkVuePressMarkdownOptions(app.options.markdown, markdown);
     usePlugins(app, themeData, markdown, plugins, hotReload, behavior);
@@ -108,34 +107,14 @@ export const hopeTheme = (
 
       onPrepared: async (): Promise<void> => {
         await Promise.all([
-          prepareSidebarData(app, themeData, sidebarSorter),
+          sidebarHelper.prepare(app),
           prepareHighLighterScss(app),
           prepareSocialMediaIcons(app, icons),
         ]);
       },
 
       onWatched: (_, watchers): void => {
-        if (hotReload) {
-          // This ensure the page is generated or updated
-          const structureSidebarWatcher = watch("pages", {
-            cwd: app.dir.temp(),
-            ignoreInitial: true,
-            // only watch vue files
-            ignored: (filePath, stats) => Boolean(stats?.isFile() && !filePath.endsWith(".vue")),
-          });
-
-          structureSidebarWatcher.on("add", () => {
-            void prepareSidebarData(app, themeData, sidebarSorter);
-          });
-          structureSidebarWatcher.on("change", () => {
-            void prepareSidebarData(app, themeData, sidebarSorter);
-          });
-          structureSidebarWatcher.on("unlink", () => {
-            void prepareSidebarData(app, themeData, sidebarSorter);
-          });
-
-          watchers.push(structureSidebarWatcher);
-        }
+        if (hotReload) sidebarHelper.watch(app, watchers);
       },
 
       plugins: getPlugins(

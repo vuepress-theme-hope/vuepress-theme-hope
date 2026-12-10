@@ -6,8 +6,8 @@ import type { Plugin } from "vuepress/core";
 /**
  * Resolve options for `@vuepress/plugin-sitemap`
  *
- * @param options Sitemap plugin options or a boolean to enable it with default options
- * @param hostname Hostname for sitemap plugin
+ * @param options - Sitemap plugin options or a boolean to enable it with default options
+ * @param hostname - Hostname for sitemap plugin
  * @returns Sitemap plugin instance or null
  */
 export const getSitemapPlugin = (

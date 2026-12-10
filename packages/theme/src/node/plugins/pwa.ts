@@ -15,8 +15,8 @@ try {
 /**
  * Resolve options for `@vuepress/plugin-pwa`
  *
- * @param options PWA plugin options or a boolean to enable it with default options
- * @param favicon Favicon for PWA plugin
+ * @param options - PWA plugin options or a boolean to enable it with default options
+ * @param favicon - Favicon for PWA plugin
  * @returns PWA plugin instance or null
  */
 export const getPwaPlugin = (

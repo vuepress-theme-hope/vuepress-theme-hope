@@ -1,4 +1,5 @@
 import { isString } from "@vuepress/helper/client";
+import { resolvePrefix } from "@vuepress/theme-helper/client";
 import type { ComputedRef } from "vue";
 import { computed } from "vue";
 import { resolveRoute } from "vuepress/client";
@@ -7,7 +8,6 @@ import { useThemeLocale } from "@theme-hope/composables/useTheme";
 import type { NavbarItem } from "@theme-hope/typings/navbar";
 import { isLinkInternal } from "@theme-hope/utils/isLinkInternal";
 import { resolveLinkInfo } from "@theme-hope/utils/resolveLinkInfo";
-import { resolvePrefix } from "@theme-hope/utils/resolvePrefix";
 
 import type {
   AutoLinkOptions,

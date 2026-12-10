@@ -24,7 +24,12 @@ export default defineUserConfig({
   theme: defaultTheme({
     logo: "https://theme-hope-assets.vuejs.press/logo.svg",
 
-    repo: "vuepress-theme-hope/vuepress-theme-hope/tree/main/demo/md-enhance/",
+    socialLinks: [
+      {
+        icon: "github",
+        link: "https://github.com/vuepress-theme-hope/vuepress-theme-hope/tree/main/demo/md-enhance/",
+      },
+    ],
 
     navbar: [
       { text: "Home", link: "/" },

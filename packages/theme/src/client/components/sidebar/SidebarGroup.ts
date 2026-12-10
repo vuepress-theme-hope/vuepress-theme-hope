@@ -1,3 +1,4 @@
+import { isLinkActive } from "@vuepress/theme-helper/shared";
 import type { PropType, VNode } from "vue";
 import { computed, defineComponent, h, ref, resolveComponent, useId } from "vue";
 import { useRoute } from "vuepress/client";
@@ -6,7 +7,6 @@ import AutoLink from "@theme-hope/components/base/AutoLink";
 // oxlint-disable-next-line import/no-cycle
 import SidebarLinks from "@theme-hope/components/sidebar/SidebarLinks";
 import type { SidebarGroupItem } from "@theme-hope/typings/sidebar";
-import { isActiveItem } from "@theme-hope/utils/isActiveItem";
 import { isActiveSidebarItem } from "@theme-hope/utils/sidebar/isActiveSidebarItem";
 
 import "../../styles/sidebar/sidebar-group.scss";
@@ -46,9 +46,13 @@ export default defineComponent({
     const hasBeenToggled = ref(false);
     const contentId = `vp-sidebar-group-${useId()}`;
 
-    const active = computed(() => isActiveSidebarItem(route, props.config));
+    const active = computed(() => isActiveSidebarItem(route.path, route.hash, props.config));
 
-    const exact = computed(() => isActiveItem(route, props.config));
+    const exact = computed(() =>
+      props.config.link
+        ? isLinkActive(route.path, route.hash, props.config.link, { exact: true })
+        : false,
+    );
 
     const shouldOpen = computed(() =>
       Boolean(props.open || (props.config.expanded && !hasBeenToggled.value)),
@@ -124,9 +128,11 @@ export default defineComponent({
           ? h(
               "div",
               { id: contentId, class: "vp-sidebar-group-content" },
-              shouldOpen.value ? [h(SidebarLinks, { key: prefix, config: children ?? [] })] : [],
+              shouldOpen.value
+                ? [h(SidebarLinks, { key: prefix ?? text, config: children ?? [] })]
+                : [],
             )
-          : h(SidebarLinks, { key: prefix, config: children ?? [] }),
+          : h(SidebarLinks, { key: prefix ?? text, config: children ?? [] }),
       ]);
     };
   },

@@ -6,7 +6,7 @@ import type { Plugin } from "vuepress";
 /**
  * Resolve options for `@vuepress/plugin-notice`
  *
- * @param options Notice plugin options or an array of notice options to enable it with default
+ * @param options - Notice plugin options or an array of notice options to enable it with default
  *   options
  * @returns Notice plugin instance or null
  */

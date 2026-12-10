@@ -1,9 +1,9 @@
+import { resolveEditLinkUrl } from "@vuepress/theme-helper/client";
 import type { ComputedRef } from "vue";
 import { computed } from "vue";
 
 import { useMetaLocale } from "@theme-hope/composables/info/useMetaLocale";
 import { useData } from "@theme-hope/composables/useData";
-import { resolveEditLink } from "@theme-hope/utils/info/resolveEditLink";
 
 import type { AutoLinkOptions } from "../../../shared/index.js";
 
@@ -18,7 +18,7 @@ export const useEditLink = (): ComputedRef<null | AutoLinkOptions> => {
       docsBranch = "main",
       docsDir = "",
       editLink,
-      editLinkPattern = "",
+      editLinkPattern,
     } = themeLocale.value;
 
     const showEditLink = frontmatter.value.editLink ?? editLink ?? true;
@@ -27,12 +27,13 @@ export const useEditLink = (): ComputedRef<null | AutoLinkOptions> => {
 
     if (!docsRepo) return null;
 
-    const link = resolveEditLink({
+    const link = resolveEditLinkUrl({
+      pattern: editLinkPattern,
+      pageData: page.value,
+      filePathRelative: page.value.filePathRelative,
       docsRepo,
       docsBranch,
       docsDir,
-      editLinkPattern,
-      filePathRelative: page.value.filePathRelative,
     });
 
     if (!link) return null;

@@ -123,7 +123,7 @@ type NavbarComponent =
 
 可用的关键字有:
 
-- `readme`: `README.md` 或 `readme.md` 在前
+- `readme`: `README.md`、`readme.md` 或 `index.md` 在前
 - `order`: 正序在前并按其值升序排列，负序在后并按其值降序排列
 - `date`: 按日期升序排序
 - `date-desc`: 按日期降序排序
@@ -133,39 +133,29 @@ type NavbarComponent =
 其类型为：
 
 ```ts twoslash
-import type {
-  ThemeNormalPageFrontmatter,
-  ThemePageData,
-} from "vuepress-theme-hope";
+import type { PageData } from "vuepress";
 
-interface SidebarFileInfo {
-  type: "file";
-  filename: string;
-
-  title: string;
+interface SidebarItemInfo {
+  text: string;
+  link?: string;
+  icon?: string;
   order: number | null;
-  path?: string | null;
-
-  frontmatter: ThemeNormalPageFrontmatter;
-  pageData: ThemePageData;
+  date?: Date;
 }
 
-interface SidebarDirInfo {
+interface SidebarFileInfo extends SidebarItemInfo {
+  type: "file";
+  filename: string;
+  pageData: PageData | null;
+}
+
+interface SidebarDirInfo extends SidebarItemInfo {
   type: "dir";
   dirname: string;
+  collapsible: boolean;
+  expanded: boolean;
   children: SidebarInfo[];
-
-  title: string;
-  order: number | null;
-
-  groupInfo: {
-    icon?: string;
-    collapsible?: boolean;
-    link?: string;
-  };
-
-  frontmatter: ThemeNormalPageFrontmatter | null;
-  pageData: ThemePageData | null;
+  pageData: PageData | null;
 }
 
 type SidebarInfo = SidebarFileInfo | SidebarDirInfo;

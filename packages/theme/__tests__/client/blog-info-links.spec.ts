@@ -78,21 +78,25 @@ describe("blog and info links", () => {
     const articles = await mountComponent(ArticlesInfo);
 
     expect(articles.find("a.title").attributes("href")).toBe("/article/");
+
     articles.unmount();
 
     const categories = await mountComponent(CategoriesInfo);
 
     expect(categories.find("a.title").attributes("href")).toBe("/category/");
+
     categories.unmount();
 
     const tags = await mountComponent(TagsInfo);
 
     expect(tags.find("a.title").attributes("href")).toBe("/tag/");
+
     tags.unmount();
 
     const timeline = await mountComponent(TimelineList);
 
     expect(timeline.find("a.title").attributes("href")).toBe("/timeline/");
+
     timeline.unmount();
   });
 

@@ -39,7 +39,9 @@ export default defineComponent({
     watchImmediate(
       routePath,
       (): void => {
-        const index = props.config.findIndex((item) => isActiveSidebarItem(route, item));
+        const index = props.config.findIndex((item) =>
+          isActiveSidebarItem(route.path, route.hash, item),
+        );
 
         openGroupIndex.value = index;
       },

@@ -4,7 +4,7 @@ import type { RouteLocationNormalizedLoaded } from "vuepress/client";
 /**
  * Get the index of the first hash in path
  *
- * @param path Link path
+ * @param path - Link path
  * @returns Index of the first hash, or `-1` when the path has no hash
  */
 const getHashIndex = (path: string): number => path.indexOf("#");
@@ -12,7 +12,7 @@ const getHashIndex = (path: string): number => path.indexOf("#");
 /**
  * Get hash from path
  *
- * @param path Link path
+ * @param path - Link path
  * @returns Hash
  */
 export const getHash = (path: string): string => {
@@ -48,8 +48,8 @@ export const normalizePath = (path: string): string => {
 /**
  * Whether the link is active
  *
- * @param route Current route
- * @param link Link path
+ * @param route - Current route
+ * @param link - Link path
  * @returns Whether the link is active
  */
 export const isActiveLink = (route: RouteLocationNormalizedLoaded, link?: string): boolean => {

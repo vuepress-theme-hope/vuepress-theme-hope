@@ -1,11 +1,11 @@
 import { isString } from "@vuepress/helper/client";
+import { isLinkActive } from "@vuepress/theme-helper/shared";
 import type { PropType, VNode } from "vue";
 import { defineComponent, h, resolveComponent } from "vue";
 import { useRoute } from "vuepress/client";
 
 import AutoLink from "@theme-hope/components/base/AutoLink";
 import type { SidebarLinkItem } from "@theme-hope/typings/sidebar";
-import { isActiveItem } from "@theme-hope/utils/isActiveItem";
 
 import "../../styles/sidebar/sidebar-child.scss";
 
@@ -31,7 +31,15 @@ export default defineComponent({
       isString(props.config.link)
         ? // If the item has link, render it as `<AutoLink>`
           h(AutoLink, {
-            class: ["vp-sidebar-link", { active: isActiveItem(route, props.config) }],
+            class: [
+              "vp-sidebar-link",
+              {
+                active: isLinkActive(route.path, route.hash, props.config.link, {
+                  activeMatch: props.config.activeMatch,
+                  exact: true,
+                }),
+              },
+            ],
             config: {
               ...props.config,
               exact: true,

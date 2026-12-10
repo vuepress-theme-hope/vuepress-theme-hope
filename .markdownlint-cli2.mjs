@@ -59,5 +59,7 @@ export default {
     // markdown import demo
     "**/*.snippet.md",
     "**/CHANGELOG.md",
+    // skills copied from dependencies by `pnpm install`
+    ".agents/skills/**",
   ],
 };

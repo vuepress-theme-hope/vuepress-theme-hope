@@ -123,7 +123,7 @@ You can:
 
 Available keywords are:
 
-- `readme`: `README.md` or `readme.md` first
+- `readme`: `README.md`, `readme.md` or `index.md` first
 - `order`: positive order first with its value ascending, negative order last with its value descending
 - `date`: sort by date ascending
 - `date-desc`: sort by date descending
@@ -133,39 +133,29 @@ Available keywords are:
 Its type is:
 
 ```ts twoslash
-import type {
-  ThemeNormalPageFrontmatter,
-  ThemePageData,
-} from "vuepress-theme-hope";
+import type { PageData } from "vuepress";
 
-interface SidebarFileInfo {
-  type: "file";
-  filename: string;
-
-  title: string;
+interface SidebarItemInfo {
+  text: string;
+  link?: string;
+  icon?: string;
   order: number | null;
-  path?: string | null;
-
-  frontmatter: ThemeNormalPageFrontmatter;
-  pageData: ThemePageData;
+  date?: Date;
 }
 
-interface SidebarDirInfo {
+interface SidebarFileInfo extends SidebarItemInfo {
+  type: "file";
+  filename: string;
+  pageData: PageData | null;
+}
+
+interface SidebarDirInfo extends SidebarItemInfo {
   type: "dir";
   dirname: string;
+  collapsible: boolean;
+  expanded: boolean;
   children: SidebarInfo[];
-
-  title: string;
-  order: number | null;
-
-  groupInfo: {
-    icon?: string;
-    collapsible?: boolean;
-    link?: string;
-  };
-
-  frontmatter: ThemeNormalPageFrontmatter | null;
-  pageData: ThemePageData | null;
+  pageData: PageData | null;
 }
 
 type SidebarInfo = SidebarFileInfo | SidebarDirInfo;
