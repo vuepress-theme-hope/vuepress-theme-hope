@@ -3,6 +3,7 @@
   "version": "2.0.0-rc.112",
   "command": {
     "version": {
+      "createRelease": "github",
       "allowBranch": "main",
       "allowPeerDependenciesUpdate": true,
       "conventionalCommits": true,
