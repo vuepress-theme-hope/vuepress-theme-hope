@@ -4,6 +4,32 @@ All notable changes to this project will be documented in this file. See [Conven
 
 <!-- #region recent-change -->
 
+## [2.0.0-rc.112](https://github.com/vuepress-theme-hope/vuepress-theme-hope/compare/v2.0.0-rc.111...v2.0.0-rc.112) (2026-12-10)
+
+### ⚠ BREAKING CHANGES
+
+- **vuepress-theme-hope:** use theme-helper for sidebar and links ([#5542](https://github.com/vuepress-theme-hope/vuepress-theme-hope/issues/5542))
+
+### 🐛 Bug Fixes
+
+- **vuepress-theme-hope:** harden links and brand naming ([#5517](https://github.com/vuepress-theme-hope/vuepress-theme-hope/issues/5517)) ([a32d601](https://github.com/vuepress-theme-hope/vuepress-theme-hope/commit/a32d601674551f6e4b15f5d7de82ad9dd4cccd5e))
+- **vuepress-theme-hope:** improve theme accessibility ([#5514](https://github.com/vuepress-theme-hope/vuepress-theme-hope/issues/5514)) ([d6c02d5](https://github.com/vuepress-theme-hope/vuepress-theme-hope/commit/d6c02d59e719ee0472a195a38829f934f0d13db7))
+- **vuepress-theme-hope:** keep anchor when navigating across pages ([#5546](https://github.com/vuepress-theme-hope/vuepress-theme-hope/issues/5546)) ([a3ee439](https://github.com/vuepress-theme-hope/vuepress-theme-hope/commit/a3ee439a9d7a8137c945309ae79be0238c3b3341))
+- **vuepress-theme-hope:** nest table of contents items ([#5518](https://github.com/vuepress-theme-hope/vuepress-theme-hope/issues/5518)) ([b4041b5](https://github.com/vuepress-theme-hope/vuepress-theme-hope/commit/b4041b5347b1540eb16698422393d9ae9a81092f))
+- **vuepress-theme-hope:** polish locale wording ([#5519](https://github.com/vuepress-theme-hope/vuepress-theme-hope/issues/5519)) ([af49831](https://github.com/vuepress-theme-hope/vuepress-theme-hope/commit/af498310a4242b6e53e1fc4c177fd2186f899e9a))
+- **vuepress-theme-hope:** respect custom scroll behavior for anchors ([#5547](https://github.com/vuepress-theme-hope/vuepress-theme-hope/issues/5547)) ([d17dfea](https://github.com/vuepress-theme-hope/vuepress-theme-hope/commit/d17dfeab835c94dc2e2e30a8964548027cb8900c))
+- **vuepress-theme-hope:** use links for blog and info navigation ([#5516](https://github.com/vuepress-theme-hope/vuepress-theme-hope/issues/5516)) ([905bf44](https://github.com/vuepress-theme-hope/vuepress-theme-hope/commit/905bf4410814904da443e139d8ba2fcfaa8f3416))
+
+### Code Refactoring
+
+- **vuepress-theme-hope:** use theme-helper for sidebar and links ([#5542](https://github.com/vuepress-theme-hope/vuepress-theme-hope/issues/5542)) ([c55ca31](https://github.com/vuepress-theme-hope/vuepress-theme-hope/commit/c55ca31ee24c530a21bb4c2e4a31ea1dbcefdb83))
+
+### Tests
+
+- **vuepress-theme-hope:** add client component tests ([#5513](https://github.com/vuepress-theme-hope/vuepress-theme-hope/issues/5513)) ([2bb8e26](https://github.com/vuepress-theme-hope/vuepress-theme-hope/commit/2bb8e2690603949453ffa9ed06f69b07dec4490c))
+
+<!-- #region recent-change -->
+
 ## [2.0.0-rc.111](https://github.com/vuepress-theme-hope/vuepress-theme-hope/compare/v2.0.0-rc.110...v2.0.0-rc.111) (2026-11-23)
 
 ### ✨ Features

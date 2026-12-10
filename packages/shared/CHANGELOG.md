@@ -4,6 +4,18 @@ All notable changes to this project will be documented in this file. See [Conven
 
 <!-- #region recent-change -->
 
+## [2.0.0-rc.112](https://github.com/vuepress-theme-hope/vuepress-theme-hope/compare/v2.0.0-rc.111...v2.0.0-rc.112) (2026-12-10)
+
+### ⚠ BREAKING CHANGES
+
+- **vuepress-theme-hope:** use theme-helper for sidebar and links ([#5542](https://github.com/vuepress-theme-hope/vuepress-theme-hope/issues/5542))
+
+### Code Refactoring
+
+- **vuepress-theme-hope:** use theme-helper for sidebar and links ([#5542](https://github.com/vuepress-theme-hope/vuepress-theme-hope/issues/5542)) ([c55ca31](https://github.com/vuepress-theme-hope/vuepress-theme-hope/commit/c55ca31ee24c530a21bb4c2e4a31ea1dbcefdb83))
+
+<!-- #region recent-change -->
+
 ## [2.0.0-rc.111](https://github.com/vuepress-theme-hope/vuepress-theme-hope/compare/v2.0.0-rc.110...v2.0.0-rc.111) (2026-11-23)
 
 ### 🐛 Bug Fixes
