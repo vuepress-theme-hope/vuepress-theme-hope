@@ -92,7 +92,7 @@
     "sass": "catalog:range",
     "sass-embedded": "catalog:range",
     "sass-loader": "catalog:range",
-    "typescript": "^6.0.2",
+    "typescript": "^6.0.2 || ^7.0.0",
     "vuepress": "catalog:vuepress"
   },
   "peerDependenciesMeta": {
