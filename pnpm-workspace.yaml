@@ -23,7 +23,7 @@ catalog:
   # TypeScript 7 ships the native (tsgo) API without `ts.sys`, which twoslash
   # (used by @vuepress/shiki-twoslash) still relies on.
   typescript: 6.0.3
-  sass-embedded: 1.108.2
+  sass-embedded: 1.109.0
   sass-loader: 17.1.1
   vue: ^3.5.47
 
