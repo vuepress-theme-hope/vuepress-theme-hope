@@ -98,7 +98,7 @@ peerDependencyRules:
     "echarts-wordcloud>echarts": "6"
 
 overrides:
-  "cross-spawn@>=7.0.0 <7.1.1": 7.1.2
+  "cross-spawn@>=7.0.0 <7.1.1": 8.0.0
   "css-what@>=3.0.0 <8.1.0": 8.1.0
   "glob@>=9.0.0 <14.0.2": 14.0.9
   "katex@>=0.11.0 <0.18.2": 0.19.1
