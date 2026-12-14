@@ -417,6 +417,7 @@ catalogs:
 overrides:
   cross-spawn@>=7.0.0 <7.1.1: 7.1.2
   css-what@>=3.0.0 <8.1.0: 8.1.0
+  echarts-wordcloud>echarts:peer: '6'
   glob@>=9.0.0 <14.0.2: 14.0.9
   katex@>=0.11.0 <0.18.2: 0.19.1
   minimatch@>=7.0.0 <11.0.10: 11.0.12
@@ -6150,7 +6151,7 @@ packages:
   echarts-wordcloud@2.1.0:
     resolution: {integrity: sha512-Kt1JmbcROgb+3IMI48KZECK2AP5lG6bSsOEs+AsuwaWJxQom31RTNd6NFYI01E/YaI1PFZeueaupjlmzSQasjQ==}
     peerDependencies:
-      echarts: ^5.0.1
+      echarts: '6'
 
   echarts@6.1.0:
     resolution: {integrity: sha512-q0yaFPggC9FUdsWH4blavRWFmxdrIodbkoKNAjJudAI6CA9gNPxHtV2RcZNEepZVlk4yvBYkOkbk6HIVpIyHZA==}
