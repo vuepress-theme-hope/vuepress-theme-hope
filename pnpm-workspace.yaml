@@ -93,13 +93,10 @@ catalogs:
     "@vuepress/theme-helper": 2.0.0-rc.144
     vuepress: 2.0.0-rc.33
 
-peerDependencyRules:
-  allowedVersions:
-    "echarts-wordcloud>echarts": "6"
-
 overrides:
   "cross-spawn@>=7.0.0 <7.1.1": 7.1.2
   "css-what@>=3.0.0 <8.1.0": 8.1.0
+  "echarts-wordcloud>echarts:peer": "6"
   "glob@>=9.0.0 <14.0.2": 14.0.9
   "katex@>=0.11.0 <0.18.2": 0.19.1
   "minimatch@>=7.0.0 <11.0.10": 11.0.12
