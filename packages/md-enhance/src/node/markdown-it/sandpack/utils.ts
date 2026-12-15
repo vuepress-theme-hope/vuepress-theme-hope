@@ -16,8 +16,15 @@ export const encodeFiles = (files: SandpackData["files"]): string =>
     ),
   );
 
-export const getAttrs = (str: string): Record<string, string> => {
-  const attrs = /.*(?<!\\)\[(?<attrs>[^}]*)\].*/u.exec(str)?.[1];
+export const SANDPACK_ATTRS = new Set(["rtl", "theme"]);
+
+export const SANDPACK_FILE_ATTRS = new Set(["active", "hidden", "readOnly"]);
+
+export const getAttrs = (
+  str: string,
+  allowedAttrs: ReadonlySet<string>,
+): Record<string, string> => {
+  const attrs = /.*(?<!\\)\[(?<attrs>[^\]]*)\].*/u.exec(str)?.[1];
 
   if (attrs) {
     const arrAttrs = attrs.split(" ");
@@ -28,8 +35,9 @@ export const getAttrs = (str: string): Record<string, string> => {
         .map((attr) => {
           const [key, value] = attr.trim().split("=", 2);
 
-          return [key, value];
-        }),
+          return [key, value] as const;
+        })
+        .filter(([key]) => allowedAttrs.has(key)),
     );
   }
 

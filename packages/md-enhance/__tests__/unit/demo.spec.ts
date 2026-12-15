@@ -1,6 +1,7 @@
 import MarkdownIt from "markdown-it";
 import { describe, expect, it } from "vitest";
 
+import { legacyCodeDemo } from "../../src/node/compact/codeDemo.js";
 import { normalDemo, reactDemo, vueDemo } from "../../src/node/markdown-it/codeDemo.js";
 
 describe("demo", () => {
@@ -107,5 +108,53 @@ h1 {
 `,
       ),
     ).toMatchSnapshot();
+  });
+});
+
+describe("legacy demo", () => {
+  // oxlint-disable-next-line typescript/no-deprecated
+  const markdownIt = new MarkdownIt({ linkify: true }).use(legacyCodeDemo);
+
+  it("should fallback to normal for unsupported types", () => {
+    const result = markdownIt.render(
+      `
+::: demo [vue" onmouseover="alert(1)] Malicious type
+
+\`\`\`html
+<h1>VuePress</h1>
+\`\`\`
+
+:::
+`,
+    );
+
+    expect(result).toContain('type="normal"');
+    expect(result).not.toContain("onmouseover");
+    expect(result).not.toContain('type="vue"');
+  });
+
+  it("should keep supported types", () => {
+    const result = markdownIt.render(
+      `
+::: demo [vue] Vue demo
+
+\`\`\`html
+<h1>VuePress</h1>
+\`\`\`
+
+:::
+
+::: demo [react] React demo
+
+\`\`\`js
+const App = () => null;
+\`\`\`
+
+:::
+`,
+    );
+
+    expect(result).toContain('type="vue"');
+    expect(result).toContain('type="react"');
   });
 });

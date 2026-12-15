@@ -6,6 +6,8 @@ import { encodeData } from "@vuepress/helper";
 import { escapeHtml } from "../markdown-it/utils.js";
 import { logger } from "../utils.js";
 
+const DEMO_TYPES = new Set(["normal", "vue", "react"]);
+
 /**
  * @deprecated
  * @param md - Markdown-it instance
@@ -19,7 +21,8 @@ export const legacyCodeDemo: PluginSimple = (md) => {
       );
 
       const { info } = tokens[index];
-      const type = /\[(?<type>.*)\]/u.exec(info)?.[1] ?? "normal";
+      const rawType = /\[(?<type>[^\]]*)\]/u.exec(info)?.[1]?.trim() ?? "";
+      const demoType = DEMO_TYPES.has(rawType) ? rawType : "normal";
       const title = /^ demo\s*(?:\[.*?\])?\s*(?<title>.*)\s*$/u.exec(info)?.[1];
 
       let config = "";
@@ -41,7 +44,7 @@ export const legacyCodeDemo: PluginSimple = (md) => {
       }
 
       return `
-<CodeDemo id="code-demo-${index}" type="${type}"${
+<CodeDemo id="code-demo-${index}" type="${demoType}"${
         title ? ` title="${encodeURIComponent(title)}"` : ""
       }${config ? ` config="${config}"` : ""} code="${encodeData(JSON.stringify(code))}">
 `;

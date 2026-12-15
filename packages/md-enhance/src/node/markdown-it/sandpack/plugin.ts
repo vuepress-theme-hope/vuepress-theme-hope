@@ -9,7 +9,7 @@ import type {
 
 import type { SandpackData } from "../../typings/index.js";
 import { escapeHtml } from "../utils.js";
-import { encodeFiles, getAttrs } from "./utils.js";
+import { encodeFiles, getAttrs, SANDPACK_ATTRS, SANDPACK_FILE_ATTRS } from "./utils.js";
 
 const AT_MARKER = `@`;
 const VALID_MARKERS = ["file", "options", "setup"] as const;
@@ -60,7 +60,7 @@ const sandpackRule: BlockRule = (state, startLine, endLine, silent) => {
   if (firstSpace > 0) {
     containerName = content.slice(0, firstSpace);
     // Remove attrs
-    title = content.slice(firstSpace + 1).replaceAll(/(?<!\\)\[(?<attrs>[^}]*)\]/gu, "");
+    title = content.slice(firstSpace + 1).replaceAll(/(?<!\\)\[(?<attrs>[^\]]*)\]/gu, "");
   } else {
     containerName = content;
   }
@@ -273,7 +273,7 @@ export const sandpack: PluginSimple = (md) => {
   md.renderer.rules.sandpack_open = (tokens, index): string => {
     const { content, info } = tokens[index];
 
-    const attrs = getAttrs(content);
+    const attrs = getAttrs(content, SANDPACK_ATTRS);
 
     const sandpackData: SandpackData = {
       title: encodeURIComponent(info),
@@ -303,7 +303,7 @@ export const sandpack: PluginSimple = (md) => {
           if (!info) continue;
           [currentKey] = info.trim().split(" ");
 
-          const fileAttrs = getAttrs(info);
+          const fileAttrs = getAttrs(info, SANDPACK_FILE_ATTRS);
 
           sandpackData.files[currentKey] = {
             code: "",
