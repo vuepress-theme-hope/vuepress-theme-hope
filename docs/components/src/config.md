@@ -27,7 +27,7 @@ The share component is moved to [`@vuepress/plugin-share`](https://ecosystem.vue
 
 :::
 
-@`componentsOptions` type=`ComponentGlobalOptions`
+@`componentOptions` type=`ComponentGlobalOptions`
 
 Global config for components.
 
