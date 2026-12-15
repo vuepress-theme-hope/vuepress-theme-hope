@@ -77,6 +77,7 @@ export default defineComponent({
     const codeContainer = shallowRef<HTMLDivElement>();
     const height = ref("0");
     const loaded = ref(false);
+    const loadFailed = ref(false);
 
     const config = computed(
       () => JSON.parse(props.config ? decodeData(props.config) : "{}") as Partial<CodeDemoOptions>,
@@ -122,24 +123,32 @@ export default defineComponent({
     };
 
     const loadDemo = async (): Promise<void> => {
-      switch (props.type) {
-        case "react": {
-          await loadReact(code.value);
-          initDom();
-          break;
-        }
+      try {
+        switch (props.type) {
+          case "react": {
+            await loadReact(code.value);
+            initDom();
+            break;
+          }
 
-        case "vue": {
-          await loadVue(code.value);
-          initDom();
-          break;
-        }
+          case "vue": {
+            await loadVue(code.value);
+            initDom();
+            break;
+          }
 
-        // default to normal
-        default: {
-          await loadNormal(code.value);
-          initDom(true);
+          // default to normal
+          default: {
+            await loadNormal(code.value);
+            initDom(true);
+          }
         }
+      } catch (err) {
+        loadFailed.value = true;
+        loaded.value = true;
+        height.value = "auto";
+        // oxlint-disable-next-line no-console
+        console.error(`Failed to load code demo ${props.id}:`, err);
       }
     };
 
@@ -270,7 +279,7 @@ export default defineComponent({
           ref: demoWrapper,
           class: "vp-code-demo-display",
           style: {
-            display: isLegal.value && loaded.value ? "block" : "none",
+            display: isLegal.value && loaded.value && !loadFailed.value ? "block" : "none",
           },
         }),
 
