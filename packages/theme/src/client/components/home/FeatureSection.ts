@@ -41,13 +41,13 @@ const FeatureSection: FunctionalComponent<
       bgImage
         ? h("div", {
             class: ["vp-feature-bg", { light: bgImageDark }],
-            style: [{ "background-image": `url(${bgImage})` }, bgImageStyle],
+            style: [{ "background-image": `url(${withBase(bgImage)})` }, bgImageStyle],
           })
         : null,
       bgImageDark
         ? h("div", {
             class: "vp-feature-bg dark",
-            style: [{ "background-image": `url(${bgImageDark})` }, bgImageStyle],
+            style: [{ "background-image": `url(${withBase(bgImageDark)})` }, bgImageStyle],
           })
         : null,
       h(
