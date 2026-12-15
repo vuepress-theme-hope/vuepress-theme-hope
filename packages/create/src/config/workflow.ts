@@ -41,7 +41,10 @@ ${
   packageManager === "pnpm"
     ? `\
       - name: ${workflow.setupPnpm}
-        uses: pnpm/action-setup@v6
+        uses: pnpm/setup@v3
+        with:
+          version: ^12.0.0
+          install: false
 `
     : ""
 }
