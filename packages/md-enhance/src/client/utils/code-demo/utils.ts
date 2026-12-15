@@ -80,21 +80,52 @@ export const getConfig = (config: Partial<CodeDemoOptions>): CodeDemoOptions => 
   cssLib: [...new Set([options.cssLib, config.cssLib ?? []].flat())],
 });
 
+export const SCRIPT_LOAD_TIMEOUT = 10_000;
+
 export const loadScript = (state: Record<string, Promise<void>>, link: string): Promise<void> => {
   if (isDef(state[link])) return state[link];
 
-  const loadEvent = new Promise<void>((resolve) => {
+  const loadEvent = new Promise<void>((resolve, reject) => {
     const script = document.createElement("script");
+    const controller = new AbortController();
+
+    const timer = setTimeout(() => {
+      controller.abort();
+      reject(new Error(`Timed out loading script: ${link}`));
+    }, SCRIPT_LOAD_TIMEOUT);
+
+    script.addEventListener(
+      "load",
+      (): void => {
+        clearTimeout(timer);
+        controller.abort();
+        resolve();
+      },
+      { signal: controller.signal },
+    );
+
+    script.addEventListener(
+      "error",
+      (): void => {
+        clearTimeout(timer);
+        controller.abort();
+        reject(new Error(`Failed to load script: ${link}`));
+      },
+      { signal: controller.signal },
+    );
 
     script.src = link;
     document.querySelector("body")?.append(script);
-
-    script.addEventListener("load", (): void => {
-      resolve();
-    });
   });
 
   state[link] = loadEvent;
+
+  // Remove failed entries so a later call can retry, and avoid an unhandled rejection
+  // when the returned promise is not awaited.
+  void loadEvent.catch(() => {
+    // oxlint-disable-next-line typescript/no-dynamic-delete
+    if (state[link] === loadEvent) delete state[link];
+  });
 
   return loadEvent;
 };

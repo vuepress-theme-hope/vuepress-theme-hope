@@ -10,6 +10,7 @@ export default defineConfig({
     __VP_CUSTOM__: "false",
     __VP_I18N__: "false",
     __VP_READING_TIME__: "true",
+    CODE_DEMO_OPTIONS: JSON.stringify({ jsLib: [], cssLib: [] }),
   },
   plugins: [vuepressTestPlugin()],
   resolve: {
