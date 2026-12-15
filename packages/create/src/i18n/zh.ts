@@ -20,6 +20,7 @@ export const zh: CreateLocale = {
     i18n: "项目需要用到多语言么?",
     git: "是否初始化 Git 仓库?",
     workflow: "是否需要一个自动部署文档到 GitHub Pages 的工作流？",
+    base: '你的站点的基础路径是什么？（使用自定义域名或用户主页时填写 "/"）',
     bundler: "你想要使用哪个打包器？",
     preset: "你想要创建什么类型的项目？",
     devServer: "是否想要现在启动 Demo 查看?",
@@ -54,6 +55,7 @@ export const zh: CreateLocale = {
     version: "此版本无效，版本号应为 'x.x.x'",
     bundler: "打包器 (--bundler) 仅支持 vite 或 webpack",
     preset: "预设 (--preset) 仅支持 docs 或 blog",
+    base: '基础路径无效。路径只能包含字母、数字、"-"、"_"、"."、"~" 和路径分隔符 "/"，例如 "/my-repo/"。',
     outputDirHint: (packageManager: PackageManager): string =>
       `"<dir>" 的尖括号表示此处为一个必填参数，你应该替换为自己想使用的文件夹名称，如 "my-blog", "project-docs" 等!\n例如: "${packageManager} init vuepress-theme-hope project-docs"`,
     addDirHint: (packageManager: PackageManager): string =>

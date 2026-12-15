@@ -19,6 +19,7 @@ export interface CreateLocale {
     i18n: string;
     git: string;
     workflow: string;
+    base: string;
     packageManager: string;
     bundler: string;
     preset: string;
@@ -54,6 +55,7 @@ export interface CreateLocale {
     version: string;
     bundler: string;
     preset: string;
+    base: string;
     outputDirHint: (packageManager: PackageManager) => string;
     addDirHint: (packageManager: PackageManager) => string;
     dirNotEmpty: (targetDir: string) => string;

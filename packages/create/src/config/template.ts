@@ -2,10 +2,18 @@ import { execSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import path from "node:path";
 
-import { confirm, select } from "@inquirer/prompts";
+import { confirm, input, select } from "@inquirer/prompts";
 
 import type { CreateLocale, SupportedLang } from "../i18n/index.js";
-import { checkGitInstalled, checkGitRepo, copy, ensureDirExistSync } from "../utils/index.js";
+import {
+  checkGitInstalled,
+  checkGitRepo,
+  copy,
+  ensureDirExistSync,
+  getDefaultBase,
+  normalizeBase,
+  updateConfigBase,
+} from "../utils/index.js";
 import type { PackageManager, SupportedPreset } from "./config.js";
 import { supportedPresets } from "./config.js";
 import { updateGitIgnore } from "./gitignore.js";
@@ -21,6 +29,20 @@ interface TemplateOptions {
   targetDir: string;
   preset?: SupportedPreset | null;
 }
+
+const promptBase = async (cwd: string, locale: CreateLocale): Promise<string> => {
+  const defaultBase = getDefaultBase(cwd);
+  const base =
+    normalizeBase(
+      await input({
+        message: locale.question.base,
+        default: defaultBase,
+        validate: (value) => (normalizeBase(value) ? true : locale.error.base),
+      }),
+    ) ?? defaultBase;
+
+  return base;
+};
 
 export const generateTemplate = async ({
   cwd = process.cwd(),
@@ -120,7 +142,11 @@ export const generateTemplate = async ({
       default: true,
     }))
   ) {
+    const configPath = path.resolve(cwd, targetDir, ".vuepress/config.ts");
+    const base = await promptBase(cwd, locale);
     const workflowDir = path.resolve(cwd, ".github/workflows");
+
+    updateConfigBase(configPath, base);
 
     ensureDirExistSync(workflowDir);
 
