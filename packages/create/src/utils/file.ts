@@ -1,4 +1,4 @@
-import { createReadStream, createWriteStream, mkdirSync, readdirSync, statSync } from "node:fs";
+import { copyFileSync, mkdirSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 
 export const ensureDirExistSync = (dirPath: string): void => {
@@ -18,10 +18,7 @@ export const copyFile = (srcFile: string, targetFile: string): void => {
 
   ensureDirExistSync(targetDir);
 
-  const readStream = createReadStream(srcFile);
-  const writeStream = createWriteStream(targetFile);
-
-  readStream.pipe(writeStream);
+  copyFileSync(srcFile, targetFile);
 };
 
 export const copyDir = (srcDir: string, targetDir: string): void => {
