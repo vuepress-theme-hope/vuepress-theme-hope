@@ -43,9 +43,9 @@ StackBlitz 组件宽度。
 
 StackBlitz 组件高度。
 
-@`ratio` type=number default=`16 / 9`
+@`ratio` type=`string | number` default=`16 / 9`
 
-StackBlitz 组件宽高比，只有当未指定 `height` 时有效。
+StackBlitz 组件宽高比。可传入数字或 `"W:H"` 格式的字符串。只有当未指定 `height` 时有效。
 
 @`file` type=`string[] | string`
 
@@ -86,5 +86,13 @@ StackBlitz 组件宽高比，只有当未指定 `height` 时有效。
 @`hideDevtools` type=boolean
 
 在编辑器预览中隐藏调试控制台。
+
+@`terminalHeight` type=`string | number` default=`30`
+
+编辑器下方终端面板的高度，以百分比表示。仅在基于 WebContainers 的项目中可用。
+
+@`devToolsHeight` type=`string | number` default=`30`
+
+预览页下方 Console 面板的高度，为 0 到 100 的百分比。在基于 WebContainers 的项目中会被忽略。
 
 :::

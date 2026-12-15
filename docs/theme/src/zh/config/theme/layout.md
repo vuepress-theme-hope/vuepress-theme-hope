@@ -206,7 +206,7 @@ type SidebarSorter =
 
 是否在页面标题旁显示图标。
 
-@`pageInfo` type=`ArticleInfo[] | false` default=`["Author", "Original", "Date", "Category", "Tag", "ReadingTime"]`
+@`pageInfo` type=`PageInfoType[] | false` default=`["Author", "Original", "Date", "PageView", "ReadingTime", "Category", "Tag"]`
 
 文章信息，可以填入数组，数组的顺序是各条目显示的顺序。填入 `false` 使其被禁用。
 

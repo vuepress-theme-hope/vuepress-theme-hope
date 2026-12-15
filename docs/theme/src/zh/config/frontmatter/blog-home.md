@@ -118,4 +118,8 @@ tag:
 
 项目图标。支持图片链接或图标字体类，同时也支持 `"link"`、`"project"`、`"book"`、`"article"`、`"friend"`。
 
+@@`projects[*].background` type=string
+
+项目卡片的背景样式，支持 CSS 变量。
+
 :::

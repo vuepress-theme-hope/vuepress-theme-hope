@@ -175,16 +175,17 @@ Text on the top of timeline page.
 
 Article number per page.
 
-@`blog.articleInfo` type=`ArticleInfo[]` default=`["Author", "Original", "Date", "PageView", "Category", "Tag", "ReadingTime"]`
+@`blog.articleInfo` type=`PageInfoType[]` default=`["Author", "Original", "Date", "PageView", "ReadingTime", "Category", "Tag"]`
 
 Article info displayed in article list.
 
-Available values for `ArticleInfo`:
+Available values for `PageInfoType`:
 
 - `'Author'`
 - `'Category'`
 - `'Date'`
 - `'Original'`
+- `'PageView'`
 - `'Tag'`
 - `'ReadingTime'`
 - `'Word'`
