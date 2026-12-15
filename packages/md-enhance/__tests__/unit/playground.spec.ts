@@ -195,6 +195,48 @@ speak(msg);
       expect(result1).toMatchSnapshot("demo");
       expect(result2).toMatchSnapshot("demo with settings");
     });
+
+    it("should throw an informative error when there is no ts file", () => {
+      const render = (): string =>
+        markdownItWithTSPreset.render(`
+::: playground#ts TS demo without ts file
+
+@file index.js
+
+\`\`\`js
+const msg = "hello world";
+\`\`\`
+
+:::
+`);
+
+      expect(render).toThrow('TS playground requires exactly 1 ".ts" file, but found 0.');
+    });
+
+    it("should throw an informative error when there are multiple ts files", () => {
+      const render = (): string =>
+        markdownItWithTSPreset.render(`
+::: playground#ts TS demo with multiple ts files
+
+@file index.ts
+
+\`\`\`ts
+const msg = "hello world";
+\`\`\`
+
+@file other.ts
+
+\`\`\`ts
+const other = "hello world";
+\`\`\`
+
+:::
+`);
+
+      expect(render).toThrow(
+        'TS playground requires exactly 1 ".ts" file, but found 2 (index.ts, other.ts).',
+      );
+    });
   });
 
   describe(getTypescriptPlaygroundHash, () => {

@@ -6,7 +6,6 @@ import type {
   PlaygroundOptions,
   TSPresetPlaygroundOptions,
 } from "../../typings/index.js";
-import { logger } from "../../utils.js";
 import { compressToEncodedURIComponent } from "./vendors/lzstring.js";
 import { optionDeclarations } from "./vendors/optionDeclarations.js";
 
@@ -54,7 +53,13 @@ export const getTSPlaygroundPreset = ({
   propsGetter: ({ title = "", files, settings }: PlaygroundData): Record<string, string> => {
     const tsFiles = keys(files).filter((key) => endsWith(key, ".ts"));
 
-    if (tsFiles.length !== 1) logger.error("TS playground only support 1 ts file");
+    if (tsFiles.length !== 1) {
+      throw new Error(
+        `TS playground requires exactly 1 ".ts" file, but found ${tsFiles.length}${
+          tsFiles.length > 0 ? ` (${tsFiles.join(", ")})` : ""
+        }.`,
+      );
+    }
 
     const link = `${service}${getTypescriptPlaygroundHash(
       files[tsFiles[0]].content,
