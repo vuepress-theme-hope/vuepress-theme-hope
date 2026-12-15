@@ -14,6 +14,13 @@ export const getWorkflowContent = (
     cwd,
     encoding: "utf-8",
   }).trim();
+  const installCommands =
+    packageManager === "pnpm"
+      ? ["pnpm ci"]
+      : [
+          "corepack enable",
+          packageManager === "yarn" ? "yarn install --frozen-lockfile" : `${packageManager} ci`,
+        ];
 
   return `
 name: ${workflow.name}
@@ -57,8 +64,7 @@ ${
 
       - name: ${workflow.install}
         run: |
-          corepack enable
-          ${packageManager === "yarn" ? "yarn install --frozen-lockfile" : `${packageManager} ci`}
+${installCommands.map((command) => `          ${command}`).join("\n")}
 
       - name: ${workflow.build}
         env:
