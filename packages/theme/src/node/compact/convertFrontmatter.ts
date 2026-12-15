@@ -5,6 +5,7 @@ import { colors } from "vuepress/utils";
 
 import type { ThemeBasePageFrontmatter } from "../../shared/index.js";
 import { logger } from "../utils.js";
+import { getTocLevels } from "./getTocLevels.js";
 
 const DEPRECATED_FRONTMATTER_OPTIONS: [string, string][] = [
   ["authors", "author"],
@@ -136,7 +137,7 @@ export const convertFrontmatter = (
 
     if (frontmatter.toc !== false) {
       frontmatter.toc = {
-        levels: [2, frontmatter.sidebarDepth + 2],
+        levels: getTocLevels(frontmatter.sidebarDepth),
       };
     }
   }
@@ -150,7 +151,7 @@ export const convertFrontmatter = (
 
     if (frontmatter.toc !== false) {
       frontmatter.toc = {
-        levels: [2, frontmatter.headerDepth + 2],
+        levels: getTocLevels(frontmatter.headerDepth),
       };
     }
   }

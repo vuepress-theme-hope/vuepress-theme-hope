@@ -274,3 +274,66 @@ describe("should convert the share component to the share plugin options", () =>
     expect(themeOptions).toStrictEqual(firstResult);
   });
 });
+
+const convertLocale = (localeOptions: Record<string, unknown>): Record<string, unknown> => {
+  const themeOptions = convertThemeOptions({ locales: { "/": localeOptions } }) as Record<
+    string,
+    unknown
+  >;
+
+  return (themeOptions.locales as Record<string, Record<string, unknown>>)["/"];
+};
+
+describe("should convert deprecated toc depth options", () => {
+  it.each<[number, number[] | false]>([
+    [0, false],
+    [1, [2, 2]],
+    [2, [2, 3]],
+    [3, [2, 4]],
+  ])("should convert headerDepth %i", (depth, levels) => {
+    expect(convertLocale({ headerDepth: depth }).toc).toStrictEqual({ levels });
+  });
+
+  it.each<[number, number[] | false]>([
+    [0, false],
+    [1, [2, 2]],
+    [2, [2, 3]],
+    [3, [2, 4]],
+  ])("should convert headingDepth %i", (depth, levels) => {
+    expect(convertLocale({ headingDepth: depth }).toc).toStrictEqual({ levels });
+  });
+});
+
+describe("should convert deprecated mdEnhance options", () => {
+  it("should convert obsidianImgSize when it is the only option", () => {
+    const themeOptions = convertThemeOptions({
+      plugins: { mdEnhance: { obsidianImgSize: true } },
+    });
+
+    expect(themeOptions.markdown).toStrictEqual({ obsidianImgSize: true });
+    expect(themeOptions.plugins).toStrictEqual({});
+  });
+});
+
+describe("should convert deprecated linksCheck option", () => {
+  it("should convert linksCheck true", () => {
+    const themeOptions = convertThemeOptions({ plugins: { linksCheck: true } });
+
+    expect(themeOptions.markdown).toStrictEqual({ linksCheck: true });
+    expect(themeOptions.plugins).not.toHaveProperty("linksCheck");
+  });
+
+  it("should preserve linksCheck false", () => {
+    const themeOptions = convertThemeOptions({ plugins: { linksCheck: false } });
+
+    expect(themeOptions.markdown).toStrictEqual({ linksCheck: false });
+    expect(themeOptions.plugins).not.toHaveProperty("linksCheck");
+  });
+
+  it("should not add linksCheck when absent", () => {
+    const themeOptions = convertThemeOptions({ plugins: {} });
+
+    expect(themeOptions.markdown).not.toHaveProperty("linksCheck");
+    expect(themeOptions.plugins).not.toHaveProperty("linksCheck");
+  });
+});
