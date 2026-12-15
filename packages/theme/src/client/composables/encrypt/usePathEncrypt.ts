@@ -71,13 +71,10 @@ export const usePathEncrypt = (): PathEncrypt => {
     const { config = {} } = encryptData.value;
     const matchedKeys = getPathMatchedKeys(page.value.path);
 
-    // Some of the tokens matches
+    // Save the token for every matched key
     for (const hitKey of matchedKeys) {
-      if (config[hitKey].tokens.some((token) => isTokenMatched(token, inputToken))) {
+      if (config[hitKey].tokens.some((token) => isTokenMatched(token, inputToken)))
         (keep ? localTokenConfig : sessionTokenConfig).value[hitKey] = inputToken;
-
-        break;
-      }
     }
   };
 
