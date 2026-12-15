@@ -1,7 +1,7 @@
 import type { Slot } from "@vuepress/helper/client";
 import { isSupported, usePageview } from "@vuepress/plugin-comment/pageview";
 import type { PropType, SlotsType, VNode } from "vue";
-import { computed, defineComponent, h, nextTick, onMounted, ref, watch } from "vue";
+import { computed, defineComponent, h, nextTick, onMounted, watch } from "vue";
 import { useRoute, useRouter } from "vuepress/client";
 
 import ArticleItem from "@theme-hope/components/blog/ArticleItem";
@@ -15,6 +15,7 @@ import type {
   ArticleInfoSlotData,
   ArticleTitleSlotData,
 } from "@theme-hope/typings/slots";
+import { normalizePageNumber } from "@theme-hope/utils/blog/normalizePageNumber";
 
 import type { ArticleInfoData } from "../../../shared/index.js";
 
@@ -52,11 +53,15 @@ export default defineComponent({
     const blogOptions = useBlogOptions();
     const updatePageview = usePageview();
 
-    const currentPage = ref(1);
-
     const articlePerPage = computed(
       () => blogOptions.value.articlePerPage ?? DEFAULT_ARTICLES_PER_PAGE,
     );
+
+    const pageCount = computed(() =>
+      Math.max(1, Math.ceil(props.items.length / articlePerPage.value)),
+    );
+
+    const currentPage = computed(() => normalizePageNumber(route.query.page, pageCount.value));
 
     const currentArticles = computed(() =>
       props.items.slice(
@@ -66,44 +71,45 @@ export default defineComponent({
     );
 
     const updatePage = async (page: number): Promise<void> => {
-      currentPage.value = page;
-
+      const nextPage = normalizePageNumber(page, pageCount.value);
       const query = { ...route.query };
 
       const needUpdate = !(
-        query.page === page.toString() || // Page equal as query
+        query.page === nextPage.toString() || // Page equal as query
         // Page is 1 and query is empty
-        (page === 1 && !query.page)
+        (nextPage === 1 && !query.page)
       );
 
       if (needUpdate) {
-        if (page === 1) delete query.page;
-        else query.page = page.toString();
+        if (nextPage === 1) delete query.page;
+        else query.page = nextPage.toString();
 
         await router.push({ path: route.path, query });
       }
+    };
 
+    const updatePageviewInPage = async (): Promise<void> => {
       if (isSupported) {
         await nextTick();
         updatePageview({ selector: ".vp-pageview" });
       }
     };
 
+    watch(currentPage, () => {
+      // List top border distance
+      const distance =
+        // oxlint-disable-next-line typescript/no-non-null-assertion
+        document.querySelector("#article-list")!.getBoundingClientRect().top + window.scrollY;
+
+      setTimeout(() => {
+        window.scrollTo(0, distance);
+      }, 100);
+
+      void updatePageviewInPage();
+    });
+
     onMounted(() => {
-      const { page } = route.query;
-
-      void updatePage(page ? Number(page) : 1);
-
-      watch(currentPage, () => {
-        // List top border distance
-        const distance =
-          // oxlint-disable-next-line typescript/no-non-null-assertion
-          document.querySelector("#article-list")!.getBoundingClientRect().top + window.scrollY;
-
-        setTimeout(() => {
-          window.scrollTo(0, distance);
-        }, 100);
-      });
+      void updatePageviewInPage();
     });
 
     return (): VNode =>
