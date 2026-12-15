@@ -16,7 +16,7 @@
     "docs:rspack-build": "pnpm run -r docs:rspack-build",
     "docs:vite-build": "pnpm run -r docs:vite-build",
     "docs:webpack-build": "pnpm run -r docs:webpack-build",
-    "lint": "pnpm lint:oxlint --fix && oxfmt . & pnpm lint:stylelint --fix",
+    "lint": "pnpm lint:oxlint --fix && oxfmt . && pnpm lint:stylelint --fix",
     "lint:check": "pnpm lint:oxlint && oxfmt --check . && pnpm lint:stylelint",
     "lint:md": "markdownlint-cli2 '**/*.md'",
     "lint:oxlint": "oxlint",
