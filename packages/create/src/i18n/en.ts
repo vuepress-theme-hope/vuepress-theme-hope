@@ -19,6 +19,7 @@ export const en: CreateLocale = {
     i18n: "Does the project need multiple languages?",
     git: "Initialize a git repository?",
     workflow: "Do you need a GitHub workflow to deploy docs on GitHub pages?",
+    base: 'What is the base path of your site? (Use "/" for a custom domain or user pages)',
     bundler: "Which bundler do you want to use?",
     preset: "What type of project do you want to create?",
     packageManager: "Choose package manager",
@@ -54,6 +55,7 @@ export const en: CreateLocale = {
     version: "This version is not a valid one. Version should be like 'x.x.x'",
     bundler: 'bundler (--bundler) only support "vite" or "webpack"',
     preset: 'preset (--preset) only support "docs" or "blog"',
+    base: 'The base path is invalid. It should only contain letters, numbers, "-", "_", ".", "~" and path separators "/", e.g. "/my-repo/".',
     outputDirHint: (packageManager: PackageManager): string =>
       `The angle brackets in "<dir>" means it is a required argument, you should replace it with folder name you want to use! E.g.: "my-blog", "project-docs"\nFor example: "${packageManager} init vuepress-theme-hope project-docs"`,
     addDirHint: (packageManager: PackageManager): string =>
