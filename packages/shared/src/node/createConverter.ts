@@ -41,17 +41,17 @@ export const createConverter = (name: string): Converter => {
         const keys = old.split(".");
 
         for (const [index, key] of keys.entries()) {
-          if (key in temp) {
-            if (index === keys.length - 1) {
-              hasDeprecatedOption = true;
-              deprecatedOptionValue = temp[key];
-              // oxlint-disable-next-line typescript/no-dynamic-delete
-              delete temp[key];
-            } else if (isPlainObject(temp[key])) {
-              temp = temp[key] as Record<string, unknown>;
-            } else {
-              break;
-            }
+          if (!(key in temp)) break;
+
+          if (index === keys.length - 1) {
+            hasDeprecatedOption = true;
+            deprecatedOptionValue = temp[key];
+            // oxlint-disable-next-line typescript/no-dynamic-delete
+            delete temp[key];
+          } else if (isPlainObject(temp[key])) {
+            temp = temp[key] as Record<string, unknown>;
+          } else {
+            break;
           }
         }
       } else if (old in options) {
@@ -96,16 +96,16 @@ export const createConverter = (name: string): Converter => {
         const keys = old.split(".");
 
         for (const [index, key] of keys.entries()) {
-          if (key in temp) {
-            if (index === keys.length - 1) {
-              hasDroppedOption = true;
-              // oxlint-disable-next-line typescript/no-dynamic-delete
-              delete temp[key];
-            } else if (isPlainObject(temp[key])) {
-              temp = temp[key] as Record<string, unknown>;
-            } else {
-              break;
-            }
+          if (!(key in temp)) break;
+
+          if (index === keys.length - 1) {
+            hasDroppedOption = true;
+            // oxlint-disable-next-line typescript/no-dynamic-delete
+            delete temp[key];
+          } else if (isPlainObject(temp[key])) {
+            temp = temp[key] as Record<string, unknown>;
+          } else {
+            break;
           }
         }
       } else if (old in options) {
