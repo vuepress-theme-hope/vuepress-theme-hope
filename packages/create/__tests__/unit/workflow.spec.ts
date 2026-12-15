@@ -283,4 +283,26 @@ describe(getWorkflowContent, () => {
       joinSpy.mockRestore();
     }
   });
+
+  it("quotes spaced directories in the nojekyll redirect and deploy folder", () => {
+    const workflow = getWorkflowContent("pnpm", process.cwd(), "my docs", en);
+    const buildStep = getStepBlock(workflow, en.workflow.build);
+    const deployStep = getStepBlock(workflow, en.workflow.deploy);
+    const inputs = getStepInputs(deployStep);
+
+    expect(buildStep).toContain('> "my docs/.vuepress/dist/.nojekyll"');
+    expect(deployStep).toContain('folder: "my docs/.vuepress/dist"');
+    expect(inputs.folder).toBe("my docs/.vuepress/dist");
+  });
+
+  it("normalizes nested spaced directories to POSIX paths", () => {
+    const workflow = getWorkflowContent("pnpm", process.cwd(), String.raw`my docs\site`, en);
+    const buildStep = getStepBlock(workflow, en.workflow.build);
+    const deployStep = getStepBlock(workflow, en.workflow.deploy);
+    const inputs = getStepInputs(deployStep);
+
+    expect(buildStep).toContain('> "my docs/site/.vuepress/dist/.nojekyll"');
+    expect(inputs.folder).toBe("my docs/site/.vuepress/dist");
+    expect(workflow).not.toContain("\\");
+  });
 });
