@@ -109,7 +109,7 @@ export const getVueCode = (code: CodeType, config: Partial<CodeDemoOptions>): Co
     isLegal,
     jsLib: [codeConfig.vue, ...codeConfig.jsLib],
     getScript: (): string => {
-      const scriptStr = config.useBabel
+      const scriptStr = codeConfig.useBabel
         ? (globalThis.Babel?.transform(js, { presets: ["es2015"] })?.code ?? "")
         : js.replace(/export\s+default/u, "return");
 
