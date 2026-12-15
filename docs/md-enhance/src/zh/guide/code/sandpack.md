@@ -70,6 +70,12 @@ export default {
 - `@options` 紧跟一个自定义 "options" 的 javascript 代码块
 - `@setup` 紧跟一个自定义 "customSetup" 的 javascript 代码块
 
+::: danger 构建时执行 JavaScript
+
+`@options` 与 `@setup` 代码块中的 JavaScript 代码，以及为生成这些配置而执行的任何 JavaScript，都会在站点构建期间以构建机器的权限运行。请仅使用来自可信来源的 Markdown 内容构建站点。
+
+:::
+
 你可以查看以下演示以查看更多详细信息。
 
 你可以在客户端配置文件中引入并调用 `defineSandpackConfig` 来自定义 `sandpack-vue3` ：

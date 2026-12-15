@@ -70,6 +70,12 @@ In it, you can use 3 directives:
 - `@options` then a javascript block to customize "options"
 - `@setup` then a javascript block to customize "customSetup"
 
+::: danger Build-time JavaScript execution
+
+The JavaScript in `@options` and `@setup` blocks—and any JavaScript evaluated to produce them—runs during the site build with the privileges of the build machine. Only build Markdown content from trusted sources.
+
+:::
+
 You can see the below demos to see more details.
 
 You can import and call `defineSandpackConfig` in client config file to customize `sandpack-vue3`:
