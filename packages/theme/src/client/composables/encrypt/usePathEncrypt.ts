@@ -33,28 +33,23 @@ export const usePathEncrypt = (): PathEncrypt => {
   const getStatus = (path: string): EncryptStatus => {
     const { config = {} } = encryptData.value;
 
-    const matchedKeys = getPathMatchedKeys(path);
+    const [matchedKey] = getPathMatchedKeys(path);
 
-    if (matchedKeys.length > 0) {
-      const firstKeyWithHint = matchedKeys.find((key) => config[key].hint);
-
+    if (matchedKey) {
       return {
         isEncrypted: true,
-        isLocked: matchedKeys.some(
-          (key) =>
-            (localTokenConfig.value[key]
-              ? config[key].tokens.every(
-                  (token) => !isTokenMatched(token, localTokenConfig.value[key]),
-                )
-              : true) &&
-            (sessionTokenConfig.value[key]
-              ? config[key].tokens.every(
-                  (token) => !isTokenMatched(token, sessionTokenConfig.value[key]),
-                )
-              : true),
-        ),
-        // oxlint-disable-next-line typescript/no-non-null-assertion
-        hint: firstKeyWithHint ? config[firstKeyWithHint].hint! : "",
+        isLocked:
+          (localTokenConfig.value[matchedKey]
+            ? config[matchedKey].tokens.every(
+                (token) => !isTokenMatched(token, localTokenConfig.value[matchedKey]),
+              )
+            : true) &&
+          (sessionTokenConfig.value[matchedKey]
+            ? config[matchedKey].tokens.every(
+                (token) => !isTokenMatched(token, sessionTokenConfig.value[matchedKey]),
+              )
+            : true),
+        hint: config[matchedKey].hint ?? "",
       };
     }
 
@@ -69,16 +64,11 @@ export const usePathEncrypt = (): PathEncrypt => {
 
   const validate = (inputToken: string, keep = false): void => {
     const { config = {} } = encryptData.value;
-    const matchedKeys = getPathMatchedKeys(page.value.path);
+    const [matchedKey] = getPathMatchedKeys(page.value.path);
 
-    // Some of the tokens matches
-    for (const hitKey of matchedKeys) {
-      if (config[hitKey].tokens.some((token) => isTokenMatched(token, inputToken))) {
-        (keep ? localTokenConfig : sessionTokenConfig).value[hitKey] = inputToken;
-
-        break;
-      }
-    }
+    // Only the longest matched path key is used
+    if (matchedKey && config[matchedKey].tokens.some((token) => isTokenMatched(token, inputToken)))
+      (keep ? localTokenConfig : sessionTokenConfig).value[matchedKey] = inputToken;
   };
 
   return {
