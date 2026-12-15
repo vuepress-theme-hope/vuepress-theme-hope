@@ -42,7 +42,11 @@
 
   list-style: none;
 
-  transition: transform 0.1s ease-out;
+  visibility: visible;
+
+  transition:
+    transform 0.1s ease-out,
+    visibility 0.1s;
 
   transform: scaleY(1);
   transform-origin: top;
@@ -50,6 +54,7 @@
   &.hide {
     height: 0;
     margin: 0;
+    visibility: hidden;
     transform: scaleY(0);
   }
 
