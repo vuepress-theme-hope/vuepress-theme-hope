@@ -79,6 +79,29 @@ describe(checkFrontmatter, () => {
     }
   });
 
+  it.each<[string, unknown]>([
+    ["number", 2020],
+    ["epoch number", 45296],
+    ["boolean", true],
+    ["empty string", ""],
+    ["whitespace string", "   "],
+    ["null", null],
+    ["undefined", undefined],
+    ["object", {}],
+  ])("should warn and remove a %s date", (_type, value) => {
+    const warn = vi.spyOn(logger, "warn").mockImplementation(() => {});
+    const page = createPage({ date: value });
+
+    try {
+      checkFrontmatter(page);
+
+      expect(page.frontmatter).not.toHaveProperty("date");
+      expect(warn).toHaveBeenCalledTimes(1);
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
   it("should leave absent date untouched", () => {
     const warn = vi.spyOn(logger, "warn").mockImplementation(() => {});
     const page = createPage({ title: "test" });

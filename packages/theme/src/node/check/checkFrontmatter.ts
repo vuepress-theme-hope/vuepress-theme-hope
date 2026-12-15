@@ -40,10 +40,11 @@ export const checkFrontmatter = (page: Page): void => {
 
   // Check date
   if ("date" in frontmatter) {
-    const date = getDate(frontmatter.date);
+    const { date } = frontmatter;
+    const parsedDate = date instanceof Date || isString(date) ? getDate(date) : null;
 
-    if (date) {
-      frontmatter.date = date;
+    if (parsedDate) {
+      frontmatter.date = parsedDate;
     } else {
       logger.warn(
         `${colors.magenta("date")} in frontMatter should be ${colors.cyan(
