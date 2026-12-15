@@ -8,6 +8,7 @@ import type { ThemeOptions } from "../typings/index.js";
 import { logger } from "../utils.js";
 import { convertNavbarLayoutOptions, convertNavbarOptions } from "./convertNavbarOptions.js";
 import { convertSidebarOptions } from "./convertSidebarOptions.js";
+import { getTocLevels } from "./getTocLevels.js";
 
 const DEPRECATED_THEME_OPTIONS: [string, string][] = [
   // v2
@@ -370,7 +371,7 @@ const covertPluginOptions = (themeOptions: Record<string, unknown>): void => {
   convertComponentOptions(pluginOptions);
   convertShareComponent(pluginOptions);
 
-  if (pluginOptions.linksCheck) {
+  if ("linksCheck" in pluginOptions) {
     deprecatedLogger({
       options: themeOptions,
       old: "plugins.linksCheck",
@@ -421,7 +422,7 @@ const covertPluginOptions = (themeOptions: Record<string, unknown>): void => {
       });
     }
 
-    if ("imgSize" in mdEnhanceOptions) {
+    if ("obsidianImgSize" in mdEnhanceOptions) {
       deprecatedLogger({
         options: themeOptions,
         old: "plugins.mdEnhance.obsidianImgSize",
@@ -814,7 +815,9 @@ const covertPluginOptions = (themeOptions: Record<string, unknown>): void => {
     delete pluginOptions.searchPro;
   }
 
-  if (pluginOptions.prismjs) {
+  const hasLegacyPrismjs = Boolean(pluginOptions.prismjs);
+
+  if (hasLegacyPrismjs) {
     logger.warn(
       `${colors.magenta("plugins.prismjs")} is deprecated, you should use ${colors.magenta("markdown.highlighter")} with ${colors.cyan('{ type: "prismjs", ...other options }')} instead.`,
     );
@@ -827,15 +830,20 @@ const covertPluginOptions = (themeOptions: Record<string, unknown>): void => {
     delete pluginOptions.prismjs;
   }
 
-  if (pluginOptions.shiki) {
+  if ("shiki" in pluginOptions) {
     logger.warn(
       `${colors.magenta("plugins.shiki")} is deprecated, you should use ${colors.magenta("markdown.highlighter")} with ${colors.cyan('{ type: "shiki", ...other options }')} instead.`,
     );
 
-    markdownOptions.highlighter = {
-      type: "shiki",
-      ...(isPlainObject(pluginOptions.shiki) ? pluginOptions.shiki : {}),
-    };
+    if (!hasLegacyPrismjs) {
+      markdownOptions.highlighter =
+        pluginOptions.shiki === false
+          ? false
+          : {
+              type: "shiki",
+              ...(isPlainObject(pluginOptions.shiki) ? pluginOptions.shiki : {}),
+            };
+    }
 
     delete pluginOptions.shiki;
   }
@@ -964,7 +972,7 @@ export const convertThemeOptions = (themeOptions: Record<string, unknown>): Them
 
           if (localeConfig.toc !== false) {
             localeConfig.toc = {
-              levels: [2, localeConfig.headingDepth + 2],
+              levels: getTocLevels(localeConfig.headingDepth),
             };
           }
         }
@@ -978,7 +986,7 @@ export const convertThemeOptions = (themeOptions: Record<string, unknown>): Them
 
           if (localeConfig.toc !== false) {
             localeConfig.toc = {
-              levels: [2, localeConfig.headerDepth + 2],
+              levels: getTocLevels(localeConfig.headerDepth),
             };
           }
         }
