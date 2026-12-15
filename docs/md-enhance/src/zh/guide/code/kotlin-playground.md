@@ -103,6 +103,8 @@ defineKotlinPlaygroundConfig({
 });
 ```
 
+页面 `@setting` 中的同名选项会覆盖全局配置。
+
 ```ts
 interface KotlinPlaygroundOptions {
   server?: string;

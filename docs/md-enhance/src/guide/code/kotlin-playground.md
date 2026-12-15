@@ -114,6 +114,8 @@ defineKotlinPlaygroundConfig({
 });
 ```
 
+Page `@setting` options override the global configuration for the same option.
+
 ```ts
 interface KotlinPlaygroundOptions {
   server?: string;

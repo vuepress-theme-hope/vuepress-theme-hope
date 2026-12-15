@@ -3,7 +3,29 @@ import { watchImmediate } from "@vueuse/core";
 import type { VNode } from "vue";
 import { computed, defineComponent, h, onMounted, shallowRef } from "vue";
 
+import { useKotlinPlaygroundConfig } from "../helpers/index.js";
+import type { KotlinPlaygroundOptions } from "../typings/index.js";
+
 import "../styles/kotlin-playground.scss";
+
+const pagePlaygroundOptions = ["server", "version"] as const;
+
+const getPlaygroundOptions = (
+  config: KotlinPlaygroundOptions,
+  settings: Record<string, string>,
+): KotlinPlaygroundOptions => {
+  const options: KotlinPlaygroundOptions = { ...config };
+
+  // Page settings are mainly DOM attributes read by `kotlin-playground`.
+  // Only merge the string options that can also be configured on the page.
+  for (const key of pagePlaygroundOptions) {
+    const value = settings[key];
+
+    if (typeof value === "string" && value) options[key] = value;
+  }
+
+  return options;
+};
 
 export default defineComponent({
   name: "KotlinPlayground",
@@ -36,6 +58,7 @@ export default defineComponent({
 
   setup(props) {
     const isDarkMode = useDarkMode();
+    const kotlinPlaygroundConfig = useKotlinPlaygroundConfig();
 
     const kotlinPlayground = shallowRef<HTMLDivElement>();
 
@@ -46,6 +69,10 @@ export default defineComponent({
       ...(JSON.parse(decodeURIComponent(props.settings ?? "{}")) as Record<string, string>),
     }));
 
+    const playgroundOptions = computed(() =>
+      getPlaygroundOptions(kotlinPlaygroundConfig, settings.value),
+    );
+
     const renderPlayground = async (): Promise<void> => {
       if (__VUEPRESS_SSR__) return;
 
@@ -54,7 +81,7 @@ export default defineComponent({
       );
 
       // oxlint-disable-next-line typescript/no-non-null-assertion
-      playground(kotlinPlayground.value!);
+      playground(kotlinPlayground.value!, playgroundOptions.value);
     };
 
     onMounted(() => {
