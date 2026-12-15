@@ -18,7 +18,7 @@ const readTokens = (storage: Storage): Record<string, string> =>
   JSON.parse(storage.getItem(STORAGE_KEY) ?? "{}") as Record<string, string>;
 
 const withPathEncrypt = async (
-  config: Record<string, { tokens: string[] }>,
+  config: Record<string, { tokens: string[]; hint?: string }>,
   run: (pathEncrypt: PathEncrypt) => void | Promise<void>,
 ): Promise<void> => {
   localStorage.clear();
@@ -50,7 +50,7 @@ const withPathEncrypt = async (
 };
 
 describe("use path encrypt", () => {
-  it("saves the token of every matched key sharing the same password", async () => {
+  it("only saves the token of the longest matched key sharing the same password", async () => {
     await withPathEncrypt(
       {
         "/guide/": { tokens: [PASSWORD_1234] },
@@ -63,16 +63,13 @@ describe("use path encrypt", () => {
         await nextTick();
 
         expect(pathEncrypt.getStatus("/guide/advanced/").isLocked).toBe(false);
-        expect(readTokens(sessionStorage)).toStrictEqual({
-          "/guide/": "1234",
-          "/guide/advanced/": "1234",
-        });
+        expect(readTokens(sessionStorage)).toStrictEqual({ "/guide/advanced/": "1234" });
         expect(readTokens(localStorage)).toStrictEqual({});
       },
     );
   });
 
-  it("only unlocks the matched key for different nested passwords", async () => {
+  it("ignores the parent password when the longest matched key has a different password", async () => {
     await withPathEncrypt(
       {
         "/guide/": { tokens: [PASSWORD_1234] },
@@ -84,17 +81,16 @@ describe("use path encrypt", () => {
         pathEncrypt.validate("1234");
         await nextTick();
 
-        expect(readTokens(sessionStorage)).toStrictEqual({ "/guide/": "1234" });
+        expect(readTokens(sessionStorage)).toStrictEqual({});
         expect(pathEncrypt.getStatus("/guide/advanced/").isLocked).toBe(true);
+        expect(pathEncrypt.getStatus("/guide/").isLocked).toBe(true);
 
         pathEncrypt.validate("5678");
         await nextTick();
 
-        expect(readTokens(sessionStorage)).toStrictEqual({
-          "/guide/": "1234",
-          "/guide/advanced/": "5678",
-        });
+        expect(readTokens(sessionStorage)).toStrictEqual({ "/guide/advanced/": "5678" });
         expect(pathEncrypt.getStatus("/guide/advanced/").isLocked).toBe(false);
+        expect(pathEncrypt.getStatus("/guide/").isLocked).toBe(true);
       },
     );
   });
@@ -126,12 +122,31 @@ describe("use path encrypt", () => {
         pathEncrypt.validate("1234", true);
         await nextTick();
 
-        expect(readTokens(localStorage)).toStrictEqual({
-          "/guide/": "1234",
-          "/guide/advanced/": "1234",
-        });
+        expect(readTokens(localStorage)).toStrictEqual({ "/guide/advanced/": "1234" });
         expect(readTokens(sessionStorage)).toStrictEqual({});
         expect(pathEncrypt.getStatus("/guide/advanced/").isLocked).toBe(false);
+      },
+    );
+  });
+
+  it("uses the hint of the longest matched key", async () => {
+    await withPathEncrypt(
+      {
+        "/guide/": { tokens: [PASSWORD_1234], hint: "Parent hint" },
+        "/guide/advanced/": { tokens: [PASSWORD_5678] },
+      },
+      (pathEncrypt) => {
+        expect(pathEncrypt.getStatus("/guide/advanced/").hint).toBe("");
+      },
+    );
+
+    await withPathEncrypt(
+      {
+        "/guide/": { tokens: [PASSWORD_1234], hint: "Parent hint" },
+        "/guide/advanced/": { tokens: [PASSWORD_5678], hint: "Child hint" },
+      },
+      (pathEncrypt) => {
+        expect(pathEncrypt.getStatus("/guide/advanced/").hint).toBe("Child hint");
       },
     );
   });
