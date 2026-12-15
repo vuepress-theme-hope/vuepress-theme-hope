@@ -20,7 +20,7 @@ import { createPackageJson } from "./packageJson.js";
 import { createTsConfig } from "./tsconfig.js";
 import {
   ensureDirExistSync,
-  getInstallArgs,
+  getInstallOptions,
   getRegistry,
   runPackageManagerSync,
 } from "./utils/index.js";
@@ -90,14 +90,18 @@ const postAction = async ({
   /*
    * Install deps
    */
-  const registry = packageManager === "pnpm" ? "" : await getRegistry(packageManager, lang);
-  const args = getInstallArgs(registry);
+  const { registry, yarnModern } =
+    packageManager === "pnpm"
+      ? { registry: "", yarnModern: false }
+      : await getRegistry(packageManager, lang);
+  const { args, env } = getInstallOptions(packageManager, registry, yarnModern);
 
   console.log(locale.flow.install);
   console.warn(locale.hint.install);
 
   runPackageManagerSync(packageManager, args, {
     cwd,
+    env,
     stdio: "inherit",
   });
 

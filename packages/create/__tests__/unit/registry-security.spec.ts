@@ -1,7 +1,16 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { getInstallArgs, getRegistry, isValidRegistry } from "../../src/utils/registry.js";
+import {
+  getInstallOptions,
+  getRegistry,
+  getYarnVersion,
+  isYarnModern,
+  isValidRegistry,
+} from "../../src/utils/registry.js";
 import { runPackageManagerSync } from "../../src/utils/runPackageManagerSync.js";
+
+const REGISTRY = "https://registry.example.com/";
+const BASE_ENV = { PATH: "/usr/bin" };
 
 interface MockResult {
   error: Error | undefined;
@@ -71,23 +80,134 @@ describe(isValidRegistry, () => {
   });
 });
 
-describe(getInstallArgs, () => {
-  it("omits the registry argument when no registry is provided", () => {
-    expect(getInstallArgs("")).toStrictEqual(["install"]);
+describe(isYarnModern, () => {
+  it.each(["1.0.0", "1.22.19", "v1.22.19"])("treats Yarn %s as Classic", (version) => {
+    expect(isYarnModern("yarn", () => `${version}\n`)).toBe(false);
   });
 
-  it("passes the registry as a separate argument", () => {
-    expect(getInstallArgs("https://registry.npmjs.org/")).toStrictEqual([
-      "install",
-      "--registry",
-      "https://registry.npmjs.org/",
-    ]);
+  it.each(["2.4.3", "3.6.4", "4.9.1", "v4.9.1"])("treats Yarn %s as Modern", (version) => {
+    expect(isYarnModern("yarn", () => `${version}\n`)).toBe(true);
+  });
+
+  it.each(["", " \n", "error Command failed", "yarn: command not found", "not-a-version"])(
+    "falls back to Yarn Classic for %j",
+    (version) => {
+      expect(isYarnModern("yarn", () => version)).toBe(false);
+    },
+  );
+
+  it("falls back to Yarn Classic when version detection throws", () => {
+    expect(
+      isYarnModern("yarn", () => {
+        throw new Error("spawn yarn ENOENT");
+      }),
+    ).toBe(false);
+  });
+
+  it("returns false for non-Yarn package managers without invoking the version reader", () => {
+    const getVersion = vi.fn<() => string>(() => "4.9.1");
+
+    expect(isYarnModern("npm", getVersion)).toBe(false);
+    expect(isYarnModern("pnpm", getVersion)).toBe(false);
+    expect(getVersion).not.toHaveBeenCalled();
+  });
+});
+
+describe(getYarnVersion, () => {
+  it("reads and trims the Yarn version", () => {
+    resetMocks();
+    mocks.spawnSync.mockReturnValue(createResult("4.9.1\n"));
+
+    expect(getYarnVersion()).toBe("4.9.1");
+    expect(mocks.spawnSync).toHaveBeenCalledTimes(1);
+  });
+
+  it("returns an empty string when yarn --version fails", () => {
+    resetMocks();
+    mocks.spawnSync.mockReturnValue(createResult("", 1));
+
+    expect(getYarnVersion()).toBe("");
+  });
+});
+
+describe(getInstallOptions, () => {
+  it("passes --registry for Yarn 1", () => {
+    expect(getInstallOptions("yarn", REGISTRY, false, BASE_ENV)).toStrictEqual({
+      args: ["install", "--registry", REGISTRY],
+      env: BASE_ENV,
+    });
+  });
+
+  it("omits the registry argument for Yarn 1 without registry", () => {
+    expect(getInstallOptions("yarn", "", false, BASE_ENV)).toStrictEqual({
+      args: ["install"],
+      env: BASE_ENV,
+    });
+  });
+
+  it.each(["2.4.3", "3.6.4", "4.9.1"])(
+    "uses YARN_NPM_REGISTRY_SERVER without --registry for Yarn Modern %s",
+    (version) => {
+      const yarnModern = isYarnModern("yarn", () => version);
+
+      expect(getInstallOptions("yarn", REGISTRY, yarnModern, BASE_ENV)).toStrictEqual({
+        args: ["install"],
+        env: { ...BASE_ENV, YARN_NPM_REGISTRY_SERVER: REGISTRY },
+      });
+    },
+  );
+
+  it.each(["2.4.3", "3.6.4", "4.9.1"])(
+    "does not set YARN_NPM_REGISTRY_SERVER for Yarn Modern %s without registry",
+    (version) => {
+      const yarnModern = isYarnModern("yarn", () => version);
+
+      expect(getInstallOptions("yarn", "", yarnModern, BASE_ENV)).toStrictEqual({
+        args: ["install"],
+        env: BASE_ENV,
+      });
+    },
+  );
+
+  it("inherits unrelated environment variables without mutating the base environment", () => {
+    const baseEnv = {
+      PATH: "/usr/bin",
+      HTTP_PROXY: "http://127.0.0.1:8080",
+    };
+    const { env } = getInstallOptions("yarn", REGISTRY, true, baseEnv);
+
+    expect(env).toStrictEqual({ ...baseEnv, YARN_NPM_REGISTRY_SERVER: REGISTRY });
+    expect(baseEnv).toStrictEqual({
+      PATH: "/usr/bin",
+      HTTP_PROXY: "http://127.0.0.1:8080",
+    });
+  });
+
+  it("passes --registry for npm", () => {
+    expect(getInstallOptions("npm", REGISTRY, false, BASE_ENV)).toStrictEqual({
+      args: ["install", "--registry", REGISTRY],
+      env: BASE_ENV,
+    });
+  });
+
+  it("omits the registry argument for npm without registry", () => {
+    expect(getInstallOptions("npm", "", false, BASE_ENV)).toStrictEqual({
+      args: ["install"],
+      env: BASE_ENV,
+    });
+  });
+
+  it("does not pass a registry for pnpm even when one is provided", () => {
+    expect(getInstallOptions("pnpm", REGISTRY, false, BASE_ENV)).toStrictEqual({
+      args: ["install"],
+      env: BASE_ENV,
+    });
   });
 
   it("rejects the command injection payload from the review report", () => {
-    expect(() => getInstallArgs("https://example.com/$(echo PWNED)")).toThrow(
-      "Invalid registry URL",
-    );
+    expect(() =>
+      getInstallOptions("npm", "https://example.com/$(echo PWNED)", false, BASE_ENV),
+    ).toThrow("Invalid registry URL");
   });
 });
 
@@ -96,7 +216,10 @@ describe(getRegistry, () => {
     resetMocks();
     mocks.spawnSync.mockReturnValue(createResult("https://registry.npmjs.org/\n"));
 
-    await expect(getRegistry("npm", "en")).resolves.toBe("https://registry.npmjs.org/");
+    await expect(getRegistry("npm", "en")).resolves.toStrictEqual({
+      registry: "https://registry.npmjs.org/",
+      yarnModern: false,
+    });
 
     const [command, args, options] = mocks.spawnSync.mock.calls[0] as [
       string,
@@ -127,24 +250,42 @@ describe(getRegistry, () => {
 
   it("preserves the Yarn Classic registry key", async () => {
     resetMocks();
-    mocks.spawnSync
-      .mockReturnValueOnce(createResult("1.22.19\n"))
-      .mockReturnValueOnce(createResult("https://registry.yarnpkg.com/\n"));
+    mocks.spawnSync.mockReturnValue(createResult("https://registry.yarnpkg.com/\n"));
 
-    await expect(getRegistry("yarn", "en")).resolves.toBe("https://registry.yarnpkg.com/");
+    await expect(getRegistry("yarn", "en", () => "1.22.19\n")).resolves.toStrictEqual({
+      registry: "https://registry.yarnpkg.com/",
+      yarnModern: false,
+    });
 
-    expect(JSON.stringify(mocks.spawnSync.mock.calls[1])).toContain('"registry"');
+    expect(mocks.spawnSync).toHaveBeenCalledTimes(1);
+    expect(JSON.stringify(mocks.spawnSync.mock.calls[0])).toContain('"registry"');
   });
 
   it("preserves the Yarn Modern registry key", async () => {
     resetMocks();
+    mocks.spawnSync.mockReturnValue(createResult("https://registry.yarnpkg.com/\n"));
+
+    await expect(getRegistry("yarn", "en", () => "4.0.0\n")).resolves.toStrictEqual({
+      registry: "https://registry.yarnpkg.com/",
+      yarnModern: true,
+    });
+
+    expect(mocks.spawnSync).toHaveBeenCalledTimes(1);
+    expect(JSON.stringify(mocks.spawnSync.mock.calls[0])).toContain("npmRegistryServer");
+  });
+
+  it("detects Yarn Modern once and returns the result for install options", async () => {
+    resetMocks();
     mocks.spawnSync
-      .mockReturnValueOnce(createResult("4.0.0\n"))
+      .mockReturnValueOnce(createResult("4.9.1\n"))
       .mockReturnValueOnce(createResult("https://registry.yarnpkg.com/\n"));
 
-    await expect(getRegistry("yarn", "en")).resolves.toBe("https://registry.yarnpkg.com/");
+    await expect(getRegistry("yarn", "en")).resolves.toStrictEqual({
+      registry: "https://registry.yarnpkg.com/",
+      yarnModern: true,
+    });
 
-    expect(JSON.stringify(mocks.spawnSync.mock.calls[1])).toContain("npmRegistryServer");
+    expect(mocks.spawnSync).toHaveBeenCalledTimes(2);
   });
 });
 
