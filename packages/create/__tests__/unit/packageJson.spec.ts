@@ -8,7 +8,7 @@ import { en } from "../../src/i18n/en.js";
 import { createPackageJson } from "../../src/packageJson.js";
 
 vi.mock(import("node:child_process"), (): Record<string, unknown> => ({
-  execSync: (): string => "4.9.1\n",
+  execSync: (command: string): string => (command.startsWith("pnpm ") ? "10.30.0\n" : "4.9.1\n"),
 }));
 
 vi.mock(import("@inquirer/prompts"), (): Record<string, unknown> => ({
@@ -53,6 +53,12 @@ describe(createPackageJson, () => {
   it("writes the local package manager version for a new Yarn project", async () => {
     await withProject("yarn", (packageJson) => {
       expect(packageJson).toMatchObject({ packageManager: "yarn@4.9.1" });
+    });
+  });
+
+  it("writes the local package manager version for a new pnpm project", async () => {
+    await withProject("pnpm", (packageJson) => {
+      expect(packageJson).toMatchObject({ packageManager: "pnpm@10.30.0" });
     });
   });
 

@@ -73,14 +73,12 @@ const parseVersion = (version: string | undefined): [number, number, number] => 
   return [Number(major), Number(minor), Number(patch)];
 };
 
-const createYarnProject = (version: string): string => {
+const createProject = (packageManager: string): string => {
   const cwd = mkdtempSync(path.join(tmpdir(), "create-workflow-"));
 
-  writeFileSync(
-    path.join(cwd, "package.json"),
-    `${JSON.stringify({ packageManager: `yarn@${version}` })}\n`,
-    { encoding: "utf-8" },
-  );
+  writeFileSync(path.join(cwd, "package.json"), `${JSON.stringify({ packageManager })}\n`, {
+    encoding: "utf-8",
+  });
 
   return cwd;
 };
@@ -108,11 +106,28 @@ describe(getWorkflowContent, () => {
     }
   });
 
-  it("runs pnpm ci", () => {
+  it("uses pnpm install --frozen-lockfile", () => {
     const workflow = getWorkflowContent("pnpm", process.cwd(), "src", en);
     const installStep = getStepBlock(workflow, en.workflow.install);
 
-    expect(installStep).toContain("pnpm ci");
+    expect(installStep).toContain("pnpm install --frozen-lockfile");
+    expect(installStep).not.toContain("pnpm ci");
+  });
+
+  it("aligns the pnpm setup version with the packageManager field", () => {
+    const cwd = createProject("pnpm@10.30.0");
+
+    try {
+      const workflow = getWorkflowContent("pnpm", cwd, "src", en);
+      const setupStep = getStepBlock(workflow, en.workflow.setupPnpm);
+      const installStep = getStepBlock(workflow, en.workflow.install);
+
+      expect(getStepInputs(setupStep).version).toBe("10.30.0");
+      expect(installStep).toContain("pnpm install --frozen-lockfile");
+      expect(installStep).not.toContain("pnpm ci");
+    } finally {
+      rmSync(cwd, { recursive: true, force: true });
+    }
   });
 
   it("uses npm ci without setting up another package manager", () => {
@@ -125,7 +140,7 @@ describe(getWorkflowContent, () => {
   });
 
   it("installs Yarn 1 and uses its frozen lockfile", () => {
-    const cwd = createYarnProject("1.22.22");
+    const cwd = createProject("yarn@1.22.22");
 
     try {
       const workflow = getWorkflowContent("yarn", cwd, "src", en);
@@ -143,7 +158,7 @@ describe(getWorkflowContent, () => {
   });
 
   it("installs Yarn Modern and uses its immutable lockfile", () => {
-    const cwd = createYarnProject("4.9.1");
+    const cwd = createProject("yarn@4.9.1");
 
     try {
       const workflow = getWorkflowContent("yarn", cwd, "src", en);
@@ -151,6 +166,22 @@ describe(getWorkflowContent, () => {
 
       expect(workflow).toContain("@yarnpkg/cli-dist@4.9.1");
       expect(workflow).toContain("yarn install --immutable");
+      expect(installStep).not.toContain("--frozen-lockfile");
+    } finally {
+      rmSync(cwd, { recursive: true, force: true });
+    }
+  });
+
+  it("installs Yarn 2 from the yarn package and uses its immutable lockfile", () => {
+    const cwd = createProject("yarn@2.4.3");
+
+    try {
+      const workflow = getWorkflowContent("yarn", cwd, "src", en);
+      const installStep = getStepBlock(workflow, en.workflow.install);
+
+      expect(workflow).toContain("npm install -g yarn@2.4.3");
+      expect(workflow).not.toContain("@yarnpkg/cli-dist@2.4.3");
+      expect(installStep).toContain("yarn install --immutable");
       expect(installStep).not.toContain("--frozen-lockfile");
     } finally {
       rmSync(cwd, { recursive: true, force: true });

@@ -5,15 +5,17 @@ import path from "node:path";
 import type { PackageManager } from "../config/index.js";
 import type { CreateLocale } from "../i18n/index.js";
 
-const getYarnVersion = (cwd: string): string | null => {
+const getPackageManagerVersion = (packageManager: PackageManager, cwd: string): string | null => {
   try {
     const packageJson = JSON.parse(
       readFileSync(path.resolve(cwd, "package.json"), { encoding: "utf-8" }),
     ) as { packageManager?: unknown };
-    const match =
-      typeof packageJson.packageManager === "string"
-        ? /^yarn@(?<version>\d+\.\d+\.\d+)/u.exec(packageJson.packageManager)
-        : null;
+    const field = packageJson.packageManager;
+    const prefix = `${packageManager}@`;
+
+    if (typeof field !== "string" || !field.startsWith(prefix)) return null;
+
+    const match = /^(?<version>\d+\.\d+\.\d+)/u.exec(field.slice(prefix.length));
 
     return match?.groups?.version ?? null;
   } catch {
@@ -22,11 +24,26 @@ const getYarnVersion = (cwd: string): string | null => {
 };
 
 const getInstallCommand = (packageManager: PackageManager, isYarnModern: boolean): string => {
-  if (packageManager === "pnpm") return "pnpm ci";
+  if (packageManager === "pnpm") return "pnpm install --frozen-lockfile";
   if (packageManager === "yarn")
     return `yarn install ${isYarnModern ? "--immutable" : "--frozen-lockfile"}`;
 
   return "npm ci";
+};
+
+const getYarnSetupCommand = (version: string | null): string => {
+  if (!version) return "npm install -g yarn@1";
+
+  const major = Number(version.split(".")[0]);
+
+  if (major === 2) {
+    return version === "2.4.1" || version === "2.4.2"
+      ? `npm install -g @yarnpkg/cli-dist@${version}`
+      : "npm install -g yarn@2.4.3";
+  }
+  if (major >= 3) return `npm install -g @yarnpkg/cli-dist@${version}`;
+
+  return `npm install -g yarn@${version}`;
 };
 
 export const getWorkflowContent = (
@@ -39,18 +56,19 @@ export const getWorkflowContent = (
     cwd,
     encoding: "utf-8",
   }).trim();
-  const resolvedYarnVersion = packageManager === "yarn" ? getYarnVersion(cwd) : null;
+  const resolvedPnpmVersion =
+    packageManager === "pnpm" ? getPackageManagerVersion("pnpm", cwd) : null;
+  const resolvedYarnVersion =
+    packageManager === "yarn" ? getPackageManagerVersion("yarn", cwd) : null;
   const isYarnModern = resolvedYarnVersion ? Number(resolvedYarnVersion.split(".")[0]) >= 2 : false;
-  const yarnSetup = isYarnModern
-    ? `npm install -g @yarnpkg/cli-dist@${resolvedYarnVersion}`
-    : `npm install -g yarn@${resolvedYarnVersion ?? "1"}`;
+  const yarnSetup = getYarnSetupCommand(resolvedYarnVersion);
   const packageManagerSetup =
     packageManager === "pnpm"
       ? `\
       - name: ${workflow.setupPnpm}
         uses: pnpm/setup@v3
         with:
-          version: ^12.0.0
+          version: ${resolvedPnpmVersion ?? "^12.0.0"}
           install: false
 `
       : packageManager === "yarn"
