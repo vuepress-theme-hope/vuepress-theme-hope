@@ -15,6 +15,19 @@ const dispatchKeydown = (target: EventTarget, init: KeyboardEventInit): Keyboard
   return event;
 };
 
+const createRetargetedKeydownEvent = (
+  host: EventTarget,
+  path: EventTarget[],
+  init: KeyboardEventInit,
+): KeyboardEvent => {
+  const event = createKeydownEvent(init);
+
+  Object.defineProperty(event, "composedPath", { value: () => path });
+  host.dispatchEvent(event);
+
+  return event;
+};
+
 describe("page nav keyboard shortcut", () => {
   it("resolves alt + arrow keys to navigation directions", () => {
     expect(
@@ -86,6 +99,64 @@ describe("page nav keyboard shortcut", () => {
     expect(resolvePageNavKey(event, input)).toBeNull();
 
     input.remove();
+  });
+
+  it("ignores editable elements inside open shadow roots when the event is retargeted", () => {
+    const host = document.createElement("div");
+    const root = host.attachShadow({ mode: "open" });
+    const input = document.createElement("input");
+
+    root.append(input);
+    document.body.append(host);
+
+    const event = createRetargetedKeydownEvent(host, [input, root, host, document.body], {
+      altKey: true,
+      key: "ArrowRight",
+    });
+
+    expect(event.target).toBe(host);
+    expect(resolvePageNavKey(event, host)).toBeNull();
+
+    host.remove();
+  });
+
+  it("unwraps focused editable elements inside open shadow roots", () => {
+    const host = document.createElement("div");
+    const root = host.attachShadow({ mode: "open" });
+    const input = document.createElement("input");
+
+    root.append(input);
+    document.body.append(host);
+    input.focus();
+
+    const event = createRetargetedKeydownEvent(host, [host, document.body], {
+      altKey: true,
+      key: "ArrowRight",
+    });
+
+    expect(document.activeElement).toBe(host);
+    expect(root.activeElement).toBe(input);
+    expect(resolvePageNavKey(event, document.activeElement)).toBeNull();
+
+    host.remove();
+  });
+
+  it("does not treat non-editable shadow hosts as editable", () => {
+    const host = document.createElement("button");
+    const root = host.attachShadow({ mode: "open" });
+    const span = document.createElement("span");
+
+    root.append(span);
+    document.body.append(host);
+
+    const event = createRetargetedKeydownEvent(host, [span, root, host, document.body], {
+      altKey: true,
+      key: "ArrowRight",
+    });
+
+    expect(resolvePageNavKey(event, host)).toBe("next");
+
+    host.remove();
   });
 
   it("keeps navigation when focus is on non-editable elements", () => {

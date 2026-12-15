@@ -10,6 +10,26 @@ const isEditableElement = (target: EventTarget | null): boolean => {
   return editableAncestor ? editableAncestor.getAttribute("contenteditable") !== "false" : false;
 };
 
+const isEditableEventTarget = (event: KeyboardEvent): boolean => {
+  const path = event.composedPath();
+
+  if (path.length > 0) return path.some((node) => isEditableElement(node));
+
+  return isEditableElement(event.target);
+};
+
+const isEditableActiveElement = (element: Element | null): boolean => {
+  let current = element;
+
+  while (current) {
+    if (isEditableElement(current)) return true;
+
+    current = current.shadowRoot?.activeElement ?? null;
+  }
+
+  return false;
+};
+
 /**
  * Resolve the page navigation direction from a keyboard event.
  *
@@ -26,7 +46,7 @@ export const resolvePageNavKey = (
   if (event.defaultPrevented || !event.altKey || event.ctrlKey || event.metaKey || event.shiftKey)
     return null;
 
-  if (isEditableElement(event.target) || isEditableElement(activeElement)) return null;
+  if (isEditableEventTarget(event) || isEditableActiveElement(activeElement)) return null;
 
   if (event.key === "ArrowLeft") return "prev";
   if (event.key === "ArrowRight") return "next";
