@@ -18,9 +18,46 @@ const VUEPRESS_CORE_PACKAGES = new Set(
   ["core", "client", "cli", "markdown", "shared", "utils"].map((item) => `@vuepress/${item}`),
 );
 const DEPRECATED_PACKAGES = new Set(["vuepress-vite", "vuepress-webpack"]);
+const VUEPRESS_CLI_COMMANDS = new Set(["dev", "build"]);
+const VUEPRESS_CLI_OPTIONS_WITH_VALUE = new Set([
+  "-c",
+  "--config",
+  "-d",
+  "--dest",
+  "-p",
+  "--port",
+  "-t",
+  "--temp",
+  "--cache",
+  "--host",
+]);
+
+const getSourceFolderPath = (argv: string[] = process.argv): string => {
+  const [command, ...args] = argv.slice(2);
+
+  // Programmatic usage does not go through the VuePress CLI
+  if (!command || !VUEPRESS_CLI_COMMANDS.has(command)) return process.cwd();
+
+  for (let index = 0; index < args.length; index += 1) {
+    const arg = args[index];
+
+    // `--` ends option parsing in cac, and the following args are not positional
+    if (arg === "--") break;
+
+    if (arg?.startsWith("-")) {
+      if (VUEPRESS_CLI_OPTIONS_WITH_VALUE.has(arg)) index += 1;
+      continue;
+    }
+
+    return arg ? path.resolve(process.cwd(), arg) : process.cwd();
+  }
+
+  // `sourceDir` is optional and defaults to `.`
+  return process.cwd();
+};
 
 export const checkVuePressVersion = (): boolean => {
-  const sourceFolderPath = path.join(process.cwd(), process.argv[3]);
+  const sourceFolderPath = getSourceFolderPath();
   const bundlerNames: string[] = [];
   const corePackageNames: string[] = [];
 
