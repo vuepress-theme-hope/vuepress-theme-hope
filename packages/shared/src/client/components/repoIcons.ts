@@ -63,7 +63,7 @@ export const RepoIcon: FunctionalComponent<{
       : repoType === "github"
         ? GitHubIcon
         : repoType === "gitlab"
-          ? "GitLab"
+          ? GitLabIcon
           : repoType === "gitee"
             ? GiteeIcon
             : SourceIcon,
