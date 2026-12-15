@@ -337,3 +337,66 @@ describe("should convert deprecated linksCheck option", () => {
     expect(themeOptions.plugins).not.toHaveProperty("linksCheck");
   });
 });
+
+describe("should convert deprecated highlighter options", () => {
+  it("should convert shiki true", () => {
+    const themeOptions = convertThemeOptions({ plugins: { shiki: true } });
+
+    expect(themeOptions.markdown).toStrictEqual({ highlighter: { type: "shiki" } });
+    expect(themeOptions.plugins).not.toHaveProperty("shiki");
+  });
+
+  it("should convert shiki options", () => {
+    const themeOptions = convertThemeOptions({
+      plugins: { shiki: { theme: "github-light" } },
+    });
+
+    expect(themeOptions.markdown).toStrictEqual({
+      highlighter: { type: "shiki", theme: "github-light" },
+    });
+    expect(themeOptions.plugins).not.toHaveProperty("shiki");
+  });
+
+  it("should preserve shiki false", () => {
+    const themeOptions = convertThemeOptions({ plugins: { shiki: false } });
+
+    expect(themeOptions.markdown).toStrictEqual({ highlighter: false });
+    expect(themeOptions.plugins).not.toHaveProperty("shiki");
+  });
+
+  it("should not add highlighter when shiki is absent", () => {
+    const themeOptions = convertThemeOptions({ plugins: {} });
+
+    expect(themeOptions.markdown).not.toHaveProperty("highlighter");
+    expect(themeOptions.plugins).not.toHaveProperty("shiki");
+  });
+
+  it("should give precedence to prismjs over shiki", () => {
+    const themeOptions = convertThemeOptions({
+      plugins: { prismjs: { theme: "default" }, shiki: { theme: "github-light" } },
+    });
+
+    expect(themeOptions.markdown).toStrictEqual({
+      highlighter: { type: "prismjs", theme: "default" },
+    });
+    expect(themeOptions.plugins).toStrictEqual({});
+  });
+
+  it("should give precedence to prismjs when shiki is false", () => {
+    const themeOptions = convertThemeOptions({
+      plugins: { prismjs: true, shiki: false },
+    });
+
+    expect(themeOptions.markdown).toStrictEqual({ highlighter: { type: "prismjs" } });
+    expect(themeOptions.plugins).toStrictEqual({});
+  });
+
+  it("should preserve shiki false when prismjs is false", () => {
+    const themeOptions = convertThemeOptions({
+      plugins: { prismjs: false, shiki: false },
+    });
+
+    expect(themeOptions.markdown).toStrictEqual({ highlighter: false });
+    expect(themeOptions.plugins).not.toHaveProperty("shiki");
+  });
+});

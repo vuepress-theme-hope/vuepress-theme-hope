@@ -815,7 +815,9 @@ const covertPluginOptions = (themeOptions: Record<string, unknown>): void => {
     delete pluginOptions.searchPro;
   }
 
-  if (pluginOptions.prismjs) {
+  const hasLegacyPrismjs = Boolean(pluginOptions.prismjs);
+
+  if (hasLegacyPrismjs) {
     logger.warn(
       `${colors.magenta("plugins.prismjs")} is deprecated, you should use ${colors.magenta("markdown.highlighter")} with ${colors.cyan('{ type: "prismjs", ...other options }')} instead.`,
     );
@@ -828,15 +830,20 @@ const covertPluginOptions = (themeOptions: Record<string, unknown>): void => {
     delete pluginOptions.prismjs;
   }
 
-  if (pluginOptions.shiki) {
+  if ("shiki" in pluginOptions) {
     logger.warn(
       `${colors.magenta("plugins.shiki")} is deprecated, you should use ${colors.magenta("markdown.highlighter")} with ${colors.cyan('{ type: "shiki", ...other options }')} instead.`,
     );
 
-    markdownOptions.highlighter = {
-      type: "shiki",
-      ...(isPlainObject(pluginOptions.shiki) ? pluginOptions.shiki : {}),
-    };
+    if (!hasLegacyPrismjs) {
+      markdownOptions.highlighter =
+        pluginOptions.shiki === false
+          ? false
+          : {
+              type: "shiki",
+              ...(isPlainObject(pluginOptions.shiki) ? pluginOptions.shiki : {}),
+            };
+    }
 
     delete pluginOptions.shiki;
   }
