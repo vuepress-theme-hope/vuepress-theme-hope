@@ -1,3 +1,4 @@
+import { execSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
@@ -18,6 +19,21 @@ const getScript = (
   "docs:dev": `vuepress-${bundler} dev ${dir}`,
   "docs:update-package": `${packageManager === "npm" ? "npx" : `${packageManager} dlx`} vp-update`,
 });
+
+const getPackageManagerField = (packageManager: PackageManager, cwd: string): string | null => {
+  if (packageManager === "npm") return null;
+
+  try {
+    const version = execSync(`${packageManager} --version`, {
+      cwd,
+      encoding: "utf-8",
+    }).trim();
+
+    return /^\d+\.\d+\.\d+(?:[-+].+)?$/u.test(version) ? `${packageManager}@${version}` : null;
+  } catch {
+    return null;
+  }
+};
 
 interface CreatePackageJsonOptions {
   source: string;
@@ -70,6 +86,12 @@ export const createPackageJson = async ({
       unknown
     >;
 
+    if (!packageContent.packageManager) {
+      const packageManagerField = getPackageManagerField(packageManager, cwd);
+
+      if (packageManagerField) packageContent.packageManager = packageManagerField;
+    }
+
     deepAssign(packageContent, newContent);
   } else {
     console.log(locale.flow.createPackage);
@@ -98,12 +120,15 @@ export const createPackageJson = async ({
       default: "MIT",
     });
 
+    const packageManagerField = getPackageManagerField(packageManager, cwd);
+
     packageContent = {
       name,
       description,
       version,
       license,
       type: "module",
+      ...(packageManagerField ? { packageManager: packageManagerField } : {}),
       ...newContent,
     };
   }

@@ -1,3 +1,7 @@
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+
 import { describe, expect, it, vi } from "vitest";
 
 import { getWorkflowContent } from "../../src/config/workflow.js";
@@ -69,6 +73,18 @@ const parseVersion = (version: string | undefined): [number, number, number] => 
   return [Number(major), Number(minor), Number(patch)];
 };
 
+const createYarnProject = (version: string): string => {
+  const cwd = mkdtempSync(path.join(tmpdir(), "create-workflow-"));
+
+  writeFileSync(
+    path.join(cwd, "package.json"),
+    `${JSON.stringify({ packageManager: `yarn@${version}` })}\n`,
+    { encoding: "utf-8" },
+  );
+
+  return cwd;
+};
+
 describe(getWorkflowContent, () => {
   it("sets up pnpm with pnpm/setup and a supported explicit version", () => {
     const workflow = getWorkflowContent("pnpm", process.cwd(), "src", en);
@@ -84,25 +100,60 @@ describe(getWorkflowContent, () => {
     expect(major).toBeGreaterThanOrEqual(11);
   });
 
-  it("runs pnpm ci without enabling corepack in the pnpm install step", () => {
+  it("never uses corepack", () => {
+    for (const packageManager of ["npm", "yarn", "pnpm"] as const) {
+      const workflow = getWorkflowContent(packageManager, process.cwd(), "src", en);
+
+      expect(workflow).not.toContain("corepack");
+    }
+  });
+
+  it("runs pnpm ci", () => {
     const workflow = getWorkflowContent("pnpm", process.cwd(), "src", en);
     const installStep = getStepBlock(workflow, en.workflow.install);
 
     expect(installStep).toContain("pnpm ci");
-    expect(installStep).not.toContain("corepack");
   });
 
-  it("keeps corepack for npm and yarn install steps", () => {
-    const npmWorkflow = getWorkflowContent("npm", process.cwd(), "src", en);
-    const yarnWorkflow = getWorkflowContent("yarn", process.cwd(), "src", en);
-    const npmInstallStep = getStepBlock(npmWorkflow, en.workflow.install);
-    const yarnInstallStep = getStepBlock(yarnWorkflow, en.workflow.install);
+  it("uses npm ci without setting up another package manager", () => {
+    const workflow = getWorkflowContent("npm", process.cwd(), "src", en);
+    const installStep = getStepBlock(workflow, en.workflow.install);
 
-    expect(npmWorkflow).not.toContain("pnpm/setup");
-    expect(yarnWorkflow).not.toContain("pnpm/setup");
-    expect(npmInstallStep).toContain("corepack enable");
-    expect(npmInstallStep).toContain("npm ci");
-    expect(yarnInstallStep).toContain("corepack enable");
-    expect(yarnInstallStep).toContain("yarn install --frozen-lockfile");
+    expect(workflow).not.toContain("pnpm/setup");
+    expect(workflow).not.toContain(en.workflow.setupYarn);
+    expect(installStep).toContain("npm ci");
+  });
+
+  it("installs Yarn 1 and uses its frozen lockfile", () => {
+    const cwd = createYarnProject("1.22.22");
+
+    try {
+      const workflow = getWorkflowContent("yarn", cwd, "src", en);
+      const installStep = getStepBlock(workflow, en.workflow.install);
+
+      expect(workflow).toContain("npm install -g yarn@1.22.22");
+      expect(workflow.indexOf(en.workflow.setupYarn)).toBeLessThan(
+        workflow.indexOf(en.workflow.setupNode),
+      );
+      expect(installStep).toContain("yarn install --frozen-lockfile");
+      expect(installStep).not.toContain("--immutable");
+    } finally {
+      rmSync(cwd, { recursive: true, force: true });
+    }
+  });
+
+  it("installs Yarn Modern and uses its immutable lockfile", () => {
+    const cwd = createYarnProject("4.9.1");
+
+    try {
+      const workflow = getWorkflowContent("yarn", cwd, "src", en);
+      const installStep = getStepBlock(workflow, en.workflow.install);
+
+      expect(workflow).toContain("@yarnpkg/cli-dist@4.9.1");
+      expect(workflow).toContain("yarn install --immutable");
+      expect(installStep).not.toContain("--frozen-lockfile");
+    } finally {
+      rmSync(cwd, { recursive: true, force: true });
+    }
   });
 });

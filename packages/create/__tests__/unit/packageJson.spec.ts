@@ -1,0 +1,84 @@
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+
+import { describe, expect, it, vi } from "vitest";
+
+import { en } from "../../src/i18n/en.js";
+import { createPackageJson } from "../../src/packageJson.js";
+
+vi.mock(import("node:child_process"), (): Record<string, unknown> => ({
+  execSync: (): string => "4.9.1\n",
+}));
+
+vi.mock(import("@inquirer/prompts"), (): Record<string, unknown> => ({
+  input: ({ default: defaultValue }: { default?: string }): Promise<string> =>
+    Promise.resolve(defaultValue ?? ""),
+  select: vi.fn<() => Promise<never>>(),
+}));
+
+const withProject = async (
+  packageManager: "npm" | "pnpm" | "yarn",
+  run: (packageJson: Record<string, unknown>) => void,
+  packageJson: Record<string, unknown> | null = null,
+): Promise<void> => {
+  const cwd = mkdtempSync(path.join(tmpdir(), "create-package-json-"));
+
+  try {
+    if (packageJson) {
+      writeFileSync(path.join(cwd, "package.json"), `${JSON.stringify(packageJson)}\n`, {
+        encoding: "utf-8",
+      });
+    }
+
+    await createPackageJson({
+      cwd,
+      source: "src",
+      packageManager,
+      locale: en,
+      bundler: "vite",
+    });
+
+    const content = JSON.parse(
+      readFileSync(path.join(cwd, "package.json"), { encoding: "utf-8" }),
+    ) as Record<string, unknown>;
+
+    run(content);
+  } finally {
+    rmSync(cwd, { recursive: true, force: true });
+  }
+};
+
+describe(createPackageJson, () => {
+  it("writes the local package manager version for a new Yarn project", async () => {
+    await withProject("yarn", (packageJson) => {
+      expect(packageJson).toMatchObject({ packageManager: "yarn@4.9.1" });
+    });
+  });
+
+  it("adds packageManager to an existing Yarn project without one", async () => {
+    await withProject(
+      "yarn",
+      (packageJson) => {
+        expect(packageJson).toMatchObject({ packageManager: "yarn@4.9.1" });
+      },
+      { name: "test-project", version: "1.0.0" },
+    );
+  });
+
+  it("keeps an existing packageManager field", async () => {
+    await withProject(
+      "yarn",
+      (packageJson) => {
+        expect(packageJson).toMatchObject({ packageManager: "yarn@4.0.0" });
+      },
+      { name: "test-project", version: "1.0.0", packageManager: "yarn@4.0.0" },
+    );
+  });
+
+  it("does not write packageManager for npm", async () => {
+    await withProject("npm", (packageJson) => {
+      expect(packageJson).not.toHaveProperty("packageManager");
+    });
+  });
+});

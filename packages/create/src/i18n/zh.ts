@@ -42,6 +42,7 @@ export const zh: CreateLocale = {
     checkout: "检出代码",
     submodule: "如果你文档需要 Git 子模块，取消注释下一行",
     setupPnpm: "设置 pnpm",
+    setupYarn: "设置 Yarn",
     setupNode: "设置 Node.js",
     install: "安装依赖",
     build: "构建文档",
