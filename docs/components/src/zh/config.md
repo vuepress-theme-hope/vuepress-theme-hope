@@ -27,7 +27,7 @@ icon: gears
 
 :::
 
-@`componentsOptions` type=`ComponentGlobalOptions`
+@`componentOptions` type=`ComponentGlobalOptions`
 
 组件的全局配置。
 
