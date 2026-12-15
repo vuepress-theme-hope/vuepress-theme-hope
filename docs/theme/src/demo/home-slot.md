@@ -21,7 +21,7 @@ highlights:
     bgImageDark: https://theme-hope-assets.vuejs.press/bg/3-dark.svg
     highlights:
       - title: Run <code>pnpm create vuepress-theme-hope hope-project</code> to create a new project with this theme.
-      - title: Run <code>pnpm create vuepress-theme-hope add .</code> in your project root to create a new project with this theme.
+      - title: Run <code>pnpm create vuepress-theme-hope add docs</code> in your project root to create a new project with this theme.
 ---
 
 This page shows how to use slots to customize the content of a home page.
