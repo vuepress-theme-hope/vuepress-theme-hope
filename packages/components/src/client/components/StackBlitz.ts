@@ -9,6 +9,14 @@ import { DEFAULT_RATIO } from "../utils/index.js";
 
 import "../styles/stack-blitz.scss";
 
+const toPercentage = (value: string | number): number | null => {
+  if (typeof value === "string" && !value.trim()) return null;
+
+  const percentage = Number(value);
+
+  return Number.isFinite(percentage) ? percentage : null;
+};
+
 export default defineComponent({
   name: "StackBlitz",
 
@@ -121,13 +129,29 @@ export default defineComponent({
      */
     hideDevtools: Boolean,
 
-    /** Height of the Terminal panel below the editor (as a percentage number). */
+    /**
+     * Height of the terminal panel below the editor (as a percentage).
+     *
+     * 编辑器下方终端面板的高度（百分比）。
+     *
+     * Only available in WebContainers-based projects.
+     *
+     * 仅在基于 WebContainers 的项目中可用。
+     */
     terminalHeight: {
       type: [String, Number],
       default: 30,
     },
 
-    /** Height of the Terminal panel below the editor (as a percentage number). */
+    /**
+     * Height of the console panel below the preview page (as a percentage between 0 and 100).
+     *
+     * 预览页下方控制台面板的高度（0 到 100 的百分比）。
+     *
+     * Ignored in WebContainers-based projects.
+     *
+     * 在基于 WebContainers 的项目中会被忽略。
+     */
     devToolsHeight: {
       type: [String, Number],
       default: 30,
@@ -157,16 +181,23 @@ export default defineComponent({
   setup(props) {
     const { el, width, height, resize } = useSize<HTMLIFrameElement>(props);
 
-    const options = computed(() => ({
-      openFile: props.file,
-      view: props.view,
-      theme: props.theme,
-      clickToLoad: props.load,
-      hideExplorer: props.hideExplorer,
-      hideNavigation: props.hideNavigation,
-      hideDevTools: props.hideDevtools,
-      initialPath: props.initialPath,
-    }));
+    const options = computed(() => {
+      const terminalHeight = toPercentage(props.terminalHeight);
+      const devToolsHeight = toPercentage(props.devToolsHeight);
+
+      return {
+        openFile: props.file,
+        view: props.view,
+        theme: props.theme,
+        clickToLoad: props.load,
+        hideExplorer: props.hideExplorer,
+        hideNavigation: props.hideNavigation,
+        hideDevTools: props.hideDevtools,
+        initialPath: props.initialPath,
+        ...(terminalHeight == null ? {} : { terminalHeight }),
+        ...(devToolsHeight == null ? {} : { devToolsHeight }),
+      };
+    });
 
     onMounted(async () => {
       if (props.embed) {

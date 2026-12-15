@@ -68,7 +68,7 @@ CodePen project title.
 
 @`height` type=`string | number` default=`380`
 
-Editor height in pixels or any CSS unit.
+Editor height in pixels.
 
 @`theme` type=`"default" | "light" | "dark"` default=`"default"`
 

@@ -177,11 +177,11 @@ tag:
 
 每页的文章数量。
 
-@`blog.articleInfo` type=`ArticleInfo[]` default=`["Author", "Original", "Date", "PageView", "ReadingTime", "Category", "Tag"]`
+@`blog.articleInfo` type=`PageInfoType[]` default=`["Author", "Original", "Date", "PageView", "ReadingTime", "Category", "Tag"]`
 
 文章列表中展示的文章信息。
 
-`ArticleInfo` 的可选值如下:
+`PageInfoType` 的可选值如下:
 
 - `'Author'`
 - `'Category'`

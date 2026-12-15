@@ -45,7 +45,7 @@ Stackblitz component height.
 
 @`ratio` type=`string | number` default=`16 / 9`
 
-Stackblitz component ratio, only valid when `height` is not set.
+StackBlitz component aspect ratio. Pass a number or a string in `"W:H"` format. Only valid when `height` is not set.
 
 @`file` type=`string[] | string`
 
@@ -89,10 +89,10 @@ Hide the debugging console in the editor preview.
 
 @`terminalHeight` type=`string | number` default=`30`
 
-Height of the terminal panel below the editor, as a percentage number.
+Height of the terminal panel below the editor, as a percentage. Only available in WebContainers-based projects.
 
 @`devToolsHeight` type=`string | number` default=`30`
 
-Height of the dev tools panel below the editor, as a percentage number.
+Height of the Console panel below the preview page, as a percentage between 0 and 100. Ignored in WebContainers-based projects.
 
 :::

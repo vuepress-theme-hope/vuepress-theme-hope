@@ -206,11 +206,11 @@ Whether show nextLink in bottom.
 
 Whether to display an icon beside the page title.
 
-@`pageInfo` type=`ArticleInfo[] | false` default=`["Author", "Original", "Date", "PageView", "ReadingTime", "Category", "Tag"]`
+@`pageInfo` type=`PageInfoType[] | false` default=`["Author", "Original", "Date", "PageView", "ReadingTime", "Category", "Tag"]`
 
 Article information. The order of the items decides the display order. Fill in `false` to disable it.
 
-Available items in `ArticleInfo`:
+Available items in `PageInfoType`:
 
 - `'Author'`: author
 - `'Date'`: writing date

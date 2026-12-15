@@ -67,7 +67,7 @@ CodePen 项目标题。
 
 @`height` type=`string | number` default=`380`
 
-编辑器高度，单位为像素或任意 CSS 单位。
+编辑器高度，单位为像素。
 
 @`theme` type=`"default" | "light" | "dark"` default=`"default"`
 
