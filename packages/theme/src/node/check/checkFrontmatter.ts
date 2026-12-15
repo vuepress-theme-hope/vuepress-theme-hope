@@ -1,4 +1,4 @@
-import { isArray, isString } from "@vuepress/helper";
+import { getDate, isArray, isString } from "@vuepress/helper";
 import type { Page } from "vuepress/core";
 import { colors } from "vuepress/utils";
 
@@ -39,14 +39,20 @@ export const checkFrontmatter = (page: Page): void => {
   });
 
   // Check date
-  if ("date" in frontmatter && !(frontmatter.date instanceof Date)) {
-    logger.warn(
-      `${colors.magenta("date")} in frontMatter should be ${colors.cyan(
-        "a valid Date",
-      )}${filePathRelative ? `, found in ${filePathRelative}` : ""}.`,
-    );
+  if ("date" in frontmatter) {
+    const date = getDate(frontmatter.date);
 
-    delete frontmatter.date;
+    if (date) {
+      frontmatter.date = date;
+    } else {
+      logger.warn(
+        `${colors.magenta("date")} in frontMatter should be ${colors.cyan(
+          "a valid Date or date string",
+        )}${filePathRelative ? `, found in ${filePathRelative}` : ""}.`,
+      );
+
+      delete frontmatter.date;
+    }
   }
 
   // Check sidebar
