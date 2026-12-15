@@ -7,8 +7,13 @@ import { describe, expect, it, vi } from "vitest";
 import { en } from "../../src/i18n/en.js";
 import { createPackageJson } from "../../src/packageJson.js";
 
+const mocks = vi.hoisted(() => ({
+  pnpmVersion: "10.30.0",
+}));
+
 vi.mock(import("node:child_process"), (): Record<string, unknown> => ({
-  execSync: (command: string): string => (command.startsWith("pnpm ") ? "10.30.0\n" : "4.9.1\n"),
+  execSync: (command: string): string =>
+    command.startsWith("pnpm ") ? `${mocks.pnpmVersion}\n` : "4.9.1\n",
 }));
 
 vi.mock(import("@inquirer/prompts"), (): Record<string, unknown> => ({
@@ -60,6 +65,20 @@ describe(createPackageJson, () => {
     await withProject("pnpm", (packageJson) => {
       expect(packageJson).toMatchObject({ packageManager: "pnpm@10.30.0" });
     });
+  });
+
+  it("preserves pnpm prerelease and build metadata for a new project", async () => {
+    mocks.pnpmVersion = "12.0.0-rc.1+sha512.abcdef";
+
+    try {
+      await withProject("pnpm", (packageJson) => {
+        expect(packageJson).toMatchObject({
+          packageManager: "pnpm@12.0.0-rc.1+sha512.abcdef",
+        });
+      });
+    } finally {
+      mocks.pnpmVersion = "10.30.0";
+    }
   });
 
   it("adds packageManager to an existing Yarn project without one", async () => {

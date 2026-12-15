@@ -61,10 +61,13 @@ const getStepInputs = (step: string): Record<string, string> => {
   return inputs;
 };
 
+const VERSION_PATTERN =
+  /^(?:[~^]|>=)?(?<major>\d+)\.(?<minor>\d+)\.(?<patch>\d+)(?:-[0-9A-Za-z.-]+)?$/u;
+
 const parseVersion = (version: string | undefined): [number, number, number] => {
   if (!version) throw new Error("pnpm/setup@v3 is missing a version input");
 
-  const match = /^(?:[~^]|>=)?(?<major>\d+)\.(?<minor>\d+)\.(?<patch>\d+)$/u.exec(version);
+  const match = VERSION_PATTERN.exec(version);
 
   if (!match?.groups) throw new Error(`Invalid semver version or range: ${version}`);
 
@@ -114,17 +117,73 @@ describe(getWorkflowContent, () => {
     expect(installStep).not.toContain("pnpm ci");
   });
 
-  it("aligns the pnpm setup version with the packageManager field", () => {
+  it("uses pnpm/action-setup for pnpm versions below 11", () => {
     const cwd = createProject("pnpm@10.30.0");
 
     try {
       const workflow = getWorkflowContent("pnpm", cwd, "src", en);
       const setupStep = getStepBlock(workflow, en.workflow.setupPnpm);
+      const inputs = getStepInputs(setupStep);
       const installStep = getStepBlock(workflow, en.workflow.install);
 
-      expect(getStepInputs(setupStep).version).toBe("10.30.0");
+      expect(setupStep).toContain("uses: pnpm/action-setup@v6");
+      expect(setupStep).not.toContain("pnpm/setup");
+      expect(inputs.version).toBe("10.30.0");
+      expect(inputs.run_install).toBe("false");
+      expect(inputs).not.toHaveProperty("install");
       expect(installStep).toContain("pnpm install --frozen-lockfile");
       expect(installStep).not.toContain("pnpm ci");
+      expect(workflow).not.toContain("corepack");
+    } finally {
+      rmSync(cwd, { recursive: true, force: true });
+    }
+  });
+
+  it.each<[string]>([["11.0.0"], ["12.28.0"]])(
+    "uses pnpm/setup with the exact version for pnpm %s",
+    (version) => {
+      const cwd = createProject(`pnpm@${version}`);
+
+      try {
+        const workflow = getWorkflowContent("pnpm", cwd, "src", en);
+        const setupStep = getStepBlock(workflow, en.workflow.setupPnpm);
+        const inputs = getStepInputs(setupStep);
+
+        expect(setupStep).toContain("uses: pnpm/setup@v3");
+        expect(setupStep).not.toContain("pnpm/action-setup");
+        expect(inputs.version).toBe(version);
+        expect(inputs.install).toBe("false");
+      } finally {
+        rmSync(cwd, { recursive: true, force: true });
+      }
+    },
+  );
+
+  it("strips pnpm build metadata from the packageManager version", () => {
+    const cwd = createProject("pnpm@10.30.0+sha512.abcdef");
+
+    try {
+      const workflow = getWorkflowContent("pnpm", cwd, "src", en);
+      const setupStep = getStepBlock(workflow, en.workflow.setupPnpm);
+      const inputs = getStepInputs(setupStep);
+
+      expect(setupStep).toContain("uses: pnpm/action-setup@v6");
+      expect(inputs.version).toBe("10.30.0");
+    } finally {
+      rmSync(cwd, { recursive: true, force: true });
+    }
+  });
+
+  it("keeps pnpm prerelease versions from the packageManager field", () => {
+    const cwd = createProject("pnpm@12.0.0-rc.1");
+
+    try {
+      const workflow = getWorkflowContent("pnpm", cwd, "src", en);
+      const setupStep = getStepBlock(workflow, en.workflow.setupPnpm);
+      const inputs = getStepInputs(setupStep);
+
+      expect(setupStep).toContain("uses: pnpm/setup@v3");
+      expect(inputs.version).toBe("12.0.0-rc.1");
     } finally {
       rmSync(cwd, { recursive: true, force: true });
     }
@@ -171,6 +230,24 @@ describe(getWorkflowContent, () => {
       rmSync(cwd, { recursive: true, force: true });
     }
   });
+
+  it.each<[string]>([["2.4.1"], ["2.4.2"]])(
+    "installs Yarn %s from @yarnpkg/cli-dist",
+    (version) => {
+      const cwd = createProject(`yarn@${version}`);
+
+      try {
+        const workflow = getWorkflowContent("yarn", cwd, "src", en);
+        const installStep = getStepBlock(workflow, en.workflow.install);
+
+        expect(workflow).toContain(`npm install -g @yarnpkg/cli-dist@${version}`);
+        expect(installStep).toContain("yarn install --immutable");
+        expect(installStep).not.toContain("--frozen-lockfile");
+      } finally {
+        rmSync(cwd, { recursive: true, force: true });
+      }
+    },
+  );
 
   it("installs Yarn 2 from the yarn package and uses its immutable lockfile", () => {
     const cwd = createProject("yarn@2.4.3");

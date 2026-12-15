@@ -15,7 +15,9 @@ const getPackageManagerVersion = (packageManager: PackageManager, cwd: string): 
 
     if (typeof field !== "string" || !field.startsWith(prefix)) return null;
 
-    const match = /^(?<version>\d+\.\d+\.\d+)/u.exec(field.slice(prefix.length));
+    const match = /^(?<version>\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)/u.exec(
+      field.slice(prefix.length),
+    );
 
     return match?.groups?.version ?? null;
   } catch {
@@ -37,6 +39,8 @@ const getYarnSetupCommand = (version: string | null): string => {
   const major = Number(version.split(".")[0]);
 
   if (major === 2) {
+    // @yarnpkg/cli-dist is only published for Yarn 2.4.1 and 2.4.2. Other Yarn 2 pins fall back
+    // to yarn@2.4.3, which respects an existing `.yarnrc.yml` `yarnPath`.
     return version === "2.4.1" || version === "2.4.2"
       ? `npm install -g @yarnpkg/cli-dist@${version}`
       : "npm install -g yarn@2.4.3";
@@ -44,6 +48,26 @@ const getYarnSetupCommand = (version: string | null): string => {
   if (major >= 3) return `npm install -g @yarnpkg/cli-dist@${version}`;
 
   return `npm install -g yarn@${version}`;
+};
+
+const getPnpmSetupStep = (version: string | null, workflow: CreateLocale["workflow"]): string => {
+  if (version && Number(version.split(".")[0]) < 11) {
+    return `\
+      - name: ${workflow.setupPnpm}
+        uses: pnpm/action-setup@v6
+        with:
+          version: ${version}
+          run_install: false
+`;
+  }
+
+  return `\
+      - name: ${workflow.setupPnpm}
+        uses: pnpm/setup@v3
+        with:
+          version: ${version ?? "^12.0.0"}
+          install: false
+`;
 };
 
 export const getWorkflowContent = (
@@ -64,13 +88,7 @@ export const getWorkflowContent = (
   const yarnSetup = getYarnSetupCommand(resolvedYarnVersion);
   const packageManagerSetup =
     packageManager === "pnpm"
-      ? `\
-      - name: ${workflow.setupPnpm}
-        uses: pnpm/setup@v3
-        with:
-          version: ${resolvedPnpmVersion ?? "^12.0.0"}
-          install: false
-`
+      ? getPnpmSetupStep(resolvedPnpmVersion, workflow)
       : packageManager === "yarn"
         ? `\
       - name: ${workflow.setupYarn}
