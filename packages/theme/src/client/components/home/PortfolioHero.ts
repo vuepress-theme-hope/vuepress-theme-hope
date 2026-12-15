@@ -70,10 +70,17 @@ export default defineComponent({
       };
     });
 
-    const startTyping = () => {
+    const startTyping = (): (() => void) => {
       title.value = "";
-      let charIndex = 0;
       let shouldStop = false;
+
+      if (!currentTitle.value) {
+        return (): void => {
+          shouldStop = true;
+        };
+      }
+
+      let charIndex = 0;
 
       const typeNext = async (): Promise<void> => {
         if (!shouldStop) {
