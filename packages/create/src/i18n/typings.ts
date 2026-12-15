@@ -42,6 +42,7 @@ export interface CreateLocale {
     checkout: string;
     submodule: string;
     setupPnpm: string;
+    setupYarn: string;
     setupNode: string;
     install: string;
     build: string;

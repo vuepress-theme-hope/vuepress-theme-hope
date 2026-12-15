@@ -1,8 +1,74 @@
 import { execSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 
 import type { PackageManager } from "../config/index.js";
 import type { CreateLocale } from "../i18n/index.js";
+
+const getPackageManagerVersion = (packageManager: PackageManager, cwd: string): string | null => {
+  try {
+    const packageJson = JSON.parse(
+      readFileSync(path.resolve(cwd, "package.json"), { encoding: "utf-8" }),
+    ) as { packageManager?: unknown };
+    const field = packageJson.packageManager;
+    const prefix = `${packageManager}@`;
+
+    if (typeof field !== "string" || !field.startsWith(prefix)) return null;
+
+    const match = /^(?<version>\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)/u.exec(
+      field.slice(prefix.length),
+    );
+
+    return match?.groups?.version ?? null;
+  } catch {
+    return null;
+  }
+};
+
+const getInstallCommand = (packageManager: PackageManager, isYarnModern: boolean): string => {
+  if (packageManager === "pnpm") return "pnpm install --frozen-lockfile";
+  if (packageManager === "yarn")
+    return `yarn install ${isYarnModern ? "--immutable" : "--frozen-lockfile"}`;
+
+  return "npm ci";
+};
+
+const getYarnSetupCommand = (version: string | null): string => {
+  if (!version) return "npm install -g yarn@1";
+
+  const major = Number(version.split(".")[0]);
+
+  if (major === 2) {
+    // @yarnpkg/cli-dist is only published for Yarn 2.4.1 and 2.4.2. Other Yarn 2 pins fall back
+    // to yarn@2.4.3, which respects an existing `.yarnrc.yml` `yarnPath`.
+    return version === "2.4.1" || version === "2.4.2"
+      ? `npm install -g @yarnpkg/cli-dist@${version}`
+      : "npm install -g yarn@2.4.3";
+  }
+  if (major >= 3) return `npm install -g @yarnpkg/cli-dist@${version}`;
+
+  return `npm install -g yarn@${version}`;
+};
+
+const getPnpmSetupStep = (version: string | null, workflow: CreateLocale["workflow"]): string => {
+  if (version && Number(version.split(".")[0]) < 11) {
+    return `\
+      - name: ${workflow.setupPnpm}
+        uses: pnpm/action-setup@v6
+        with:
+          version: ${version}
+          run_install: false
+`;
+  }
+
+  return `\
+      - name: ${workflow.setupPnpm}
+        uses: pnpm/setup@v3
+        with:
+          version: ${version ?? "^12.0.0"}
+          install: false
+`;
+};
 
 export const getWorkflowContent = (
   packageManager: PackageManager,
@@ -14,6 +80,21 @@ export const getWorkflowContent = (
     cwd,
     encoding: "utf-8",
   }).trim();
+  const resolvedPnpmVersion =
+    packageManager === "pnpm" ? getPackageManagerVersion("pnpm", cwd) : null;
+  const resolvedYarnVersion =
+    packageManager === "yarn" ? getPackageManagerVersion("yarn", cwd) : null;
+  const isYarnModern = resolvedYarnVersion ? Number(resolvedYarnVersion.split(".")[0]) >= 2 : false;
+  const yarnSetup = getYarnSetupCommand(resolvedYarnVersion);
+  const packageManagerSetup =
+    packageManager === "pnpm"
+      ? getPnpmSetupStep(resolvedPnpmVersion, workflow)
+      : packageManager === "yarn"
+        ? `\
+      - name: ${workflow.setupYarn}
+        run: ${yarnSetup}
+`
+        : "";
 
   return `
 name: ${workflow.name}
@@ -37,14 +118,7 @@ jobs:
           # ${workflow.submodule}
           # submodules: true
 
-${
-  packageManager === "pnpm"
-    ? `\
-      - name: ${workflow.setupPnpm}
-        uses: pnpm/action-setup@v6
-`
-    : ""
-}
+${packageManagerSetup}
 
       - name: ${workflow.setupNode}
         uses: actions/setup-node@v6
@@ -54,8 +128,7 @@ ${
 
       - name: ${workflow.install}
         run: |
-          corepack enable
-          ${packageManager === "yarn" ? "yarn install --frozen-lockfile" : `${packageManager} ci`}
+          ${getInstallCommand(packageManager, isYarnModern)}
 
       - name: ${workflow.build}
         env:

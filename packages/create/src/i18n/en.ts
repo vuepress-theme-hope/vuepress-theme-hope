@@ -42,6 +42,7 @@ export const en: CreateLocale = {
     checkout: "Checkout code",
     submodule: "if your docs needs submodules, uncomment the following line",
     setupPnpm: "Setup pnpm",
+    setupYarn: "Setup Yarn",
     setupNode: "Setup Node.js",
     install: "Install Deps",
     build: "Build Docs",
