@@ -38,6 +38,10 @@ SiteInfo component, can be used as friend link or project display.
 
 Site name.
 
+@`url` type=string required
+
+Site link.
+
 @`preview` type=string required
 
 Site preview image, must be an absolute path or a complete URL.

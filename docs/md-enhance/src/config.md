@@ -27,9 +27,9 @@ Playground container name.
 
 Playground component name.
 
-@@@`playground.presets[*].propsGetter` type=`(data: PlaygroundData) => Record<string, string>` required
+@@@`playground.presets[*].propsGetter` type=`(data: PlaygroundData) => Record<string, string>`
 
-Props getter. Its `data` argument has the following types:
+Props getter. By default, the playground `key`, `title`, `files` and `settings` are passed to the component. Its `data` argument has the following types:
 
 ```ts
 interface PlaygroundCodeConfig {
@@ -117,7 +117,7 @@ Whether to enable kotlin playground support.
 
 See also: [Kotlin Playground](./guide/code/kotlin-playground.md).
 
-@`vuePlayground` type=boolean
+@`vuePlayground` type=`VuePlaygroundOptions | boolean`
 
 Whether to enable vue playground support.
 

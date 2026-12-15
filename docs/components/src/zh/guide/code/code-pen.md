@@ -53,11 +53,11 @@ title: CodePen
 
 CodePen 项目链接。
 
-@`user` type=string required
+@`user` type=string
 
 CodePen 用户。未设置 `link` 时为必填。
 
-@`slugHash` type=string required
+@`slugHash` type=string
 
 CodePen 项目 slug hash。未设置 `link` 时为必填。
 
@@ -65,9 +65,9 @@ CodePen 项目 slug hash。未设置 `link` 时为必填。
 
 CodePen 项目标题。
 
-@`height` type=number default=`380`
+@`height` type=`string | number` default=`380`
 
-以 px 为单位的编辑器高度。
+编辑器高度，单位为像素或任意 CSS 单位。
 
 @`theme` type=`"default" | "light" | "dark"` default=`"default"`
 

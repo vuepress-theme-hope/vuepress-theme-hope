@@ -150,7 +150,7 @@ Whether to enable Kotlin playground support.
 
 See also: [Markdown → Kotlin Playground](../../guide/markdown/code/kotlin-playground.md).
 
-@`markdown.vuePlayground` type=boolean
+@`markdown.vuePlayground` type=`VuePlaygroundOptions | boolean`
 
 Whether to enable Vue playground support.
 

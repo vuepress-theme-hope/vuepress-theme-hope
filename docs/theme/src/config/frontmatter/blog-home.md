@@ -12,13 +12,13 @@ tag:
 ## Options
 
 ::: fields
-@`home` type=`true`
+@`home` type=`true` required
 
 Must be `true` to use blog home layout.
 
 See also: [Blog → Blog HomePage](../../guide/blog/home.md#blog-style-homepage).
 
-@`layout` type=`"Blog"`
+@`layout` type=`"Blog"` required
 
 Must be `Blog` to use blog home layout.
 
@@ -117,5 +117,9 @@ Project link.
 @@`projects[*].icon` type=string
 
 Project icon. Image link or icon fontClass are supported, as well as `"link"`, `"project"`, `"book"`, `"article"` and `"friend"`.
+
+@@`projects[*].background` type=string
+
+Background style of the project card. CSS variables are supported.
 
 :::

@@ -54,11 +54,11 @@ Embed CodePen demos in your Markdown.
 
 CodePen project link.
 
-@`user` type=string required
+@`user` type=string
 
 CodePen user. Required when `link` is not set.
 
-@`slugHash` type=string required
+@`slugHash` type=string
 
 CodePen project slug hash. Required when `link` is not set.
 
@@ -66,9 +66,9 @@ CodePen project slug hash. Required when `link` is not set.
 
 CodePen project title.
 
-@`height` type=number default=`380`
+@`height` type=`string | number` default=`380`
 
-Editor height in pixels.
+Editor height in pixels or any CSS unit.
 
 @`theme` type=`"default" | "light" | "dark"` default=`"default"`
 

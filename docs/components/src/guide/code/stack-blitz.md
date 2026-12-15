@@ -43,7 +43,7 @@ Stackblitz component width.
 
 Stackblitz component height.
 
-@`ratio` type=number default=`16 / 9`
+@`ratio` type=`string | number` default=`16 / 9`
 
 Stackblitz component ratio, only valid when `height` is not set.
 
@@ -86,5 +86,13 @@ Hide the navigation panel in the embed view.
 @`hideDevtools` type=boolean
 
 Hide the debugging console in the editor preview.
+
+@`terminalHeight` type=`string | number` default=`30`
+
+Height of the terminal panel below the editor, as a percentage number.
+
+@`devToolsHeight` type=`string | number` default=`30`
+
+Height of the dev tools panel below the editor, as a percentage number.
 
 :::

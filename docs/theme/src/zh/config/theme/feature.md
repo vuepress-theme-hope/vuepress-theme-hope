@@ -177,7 +177,7 @@ tag:
 
 每页的文章数量。
 
-@`blog.articleInfo` type=`ArticleInfo[]` default=`["Author", "Original", "Date", "PageView", "Category", "Tag", "ReadingTime"]`
+@`blog.articleInfo` type=`ArticleInfo[]` default=`["Author", "Original", "Date", "PageView", "ReadingTime", "Category", "Tag"]`
 
 文章列表中展示的文章信息。
 
@@ -187,6 +187,7 @@ tag:
 - `'Category'`
 - `'Date'`
 - `'Original'`
+- `'PageView'`
 - `'Tag'`
 - `'ReadingTime'`
 - `'Word'`

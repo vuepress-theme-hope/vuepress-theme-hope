@@ -154,7 +154,7 @@ interface PlaygroundData {
 
 参考：[Markdown → Kotlin 交互演示](../../guide/markdown/code/kotlin-playground.md)。
 
-@`markdown.vuePlayground` type=boolean
+@`markdown.vuePlayground` type=`VuePlaygroundOptions | boolean`
 
 是否启用 Vue 交互演示支持。
 

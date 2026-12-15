@@ -38,6 +38,10 @@ title: SiteInfo
 
 站点名称。
 
+@`url` type=string required
+
+站点链接。
+
 @`preview` type=string required
 
 站点预览图，必须为绝对路径或完整 URL。

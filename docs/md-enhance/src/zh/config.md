@@ -27,9 +27,9 @@ order: 2
 
 交互演示组件名称。
 
-@@@`playground.presets[*].propsGetter` type=`(data: PlaygroundData) => Record<string, string>` required
+@@@`playground.presets[*].propsGetter` type=`(data: PlaygroundData) => Record<string, string>`
 
-属性获取器。其 `data` 参数类型如下：
+属性获取器。默认会将交互演示的 `key`、`title`、`files` 与 `settings` 传给组件。其 `data` 参数类型如下：
 
 ```ts
 interface PlaygroundCodeConfig {
@@ -121,7 +121,7 @@ interface PlaygroundData {
 
 参考：[Kotlin 交互演示](./guide/code/kotlin-playground.md)。
 
-@`vuePlayground` type=boolean
+@`vuePlayground` type=`VuePlaygroundOptions | boolean`
 
 是否启用 Vue 交互演示支持。
 
