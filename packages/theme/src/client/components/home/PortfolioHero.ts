@@ -30,8 +30,12 @@ export default defineComponent({
     const authorInfo = useAuthorInfo();
     const frontmatter = useFrontmatter<ThemePortfolioFrontmatter>();
 
+    const titles = computed(() => (frontmatter.value.titles ?? []).filter((title) => title !== ""));
     const index = ref(0);
-    const currentTitle = computed(() => frontmatter.value.titles?.[index.value] ?? "");
+    const currentIndex = computed(() =>
+      titles.value.length ? index.value % titles.value.length : 0,
+    );
+    const currentTitle = computed(() => titles.value[currentIndex.value] ?? "");
     const title = ref("");
 
     const avatar = computed(() => {
@@ -59,13 +63,13 @@ export default defineComponent({
     });
 
     const info = computed(() => {
-      const { welcome, name, titles = [], medias } = frontmatter.value;
+      const { welcome, name, medias } = frontmatter.value;
 
       return {
         name: name ?? authorInfo.value.name,
         welcome: welcome ?? "👋 Hi There, I'm",
         title: title.value,
-        titles,
+        titles: titles.value,
         medias: medias ?? null,
       };
     });
@@ -94,11 +98,12 @@ export default defineComponent({
               void typeNext();
             }, 150);
           } else {
-            const { length } = info.value.titles;
-
             setTimeout(() => {
-              index.value =
-                length <= 1 || index.value === info.value.titles.length - 1 ? 0 : index.value + 1;
+              if (!shouldStop) {
+                const { length } = titles.value;
+
+                index.value = length <= 1 ? 0 : (currentIndex.value + 1) % length;
+              }
             }, 1000);
           }
         }
