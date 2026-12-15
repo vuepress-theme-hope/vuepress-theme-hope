@@ -451,4 +451,66 @@ const { charging, level } = useBattery();
       },
     });
   });
+
+  it("should ignore unsupported attrs", () => {
+    const result = markdownIt.render(
+      `
+::: sandpack#vue Unsafe attrs [v-html=alert(1) :foo=bar @click=evil #slot=x theme=dark rtl]
+
+@file App.vue [readOnly v-html=alert(1) active hidden]
+
+\`\`\`vue
+<template>
+  <div>App</div>
+</template>
+\`\`\`
+
+:::
+`,
+      {},
+    );
+
+    expect(result).not.toContain("v-html");
+    expect(result).not.toContain(":foo");
+    expect(result).not.toContain("@click");
+    expect(result).not.toContain("#slot");
+    expect(result).toContain("rtl");
+    expect(result).toContain('theme="dark"');
+
+    expect(getFiles(result)).toStrictEqual({
+      "App.vue": {
+        code: `<template>
+  <div>App</div>
+</template>
+`,
+        active: true,
+        hidden: true,
+        readOnly: true,
+      },
+    });
+  });
+
+  it("should parse attrs containing }", () => {
+    const result = markdownIt.render(
+      `
+::: sandpack#vue Attr with brace [rtl theme={dark}]
+
+@file App.vue
+
+\`\`\`vue
+<template>
+  <div>App</div>
+</template>
+\`\`\`
+
+:::
+`,
+      {},
+    );
+
+    expect(result).toContain("rtl");
+    expect(result).toContain('theme="{dark}"');
+    expect(result).toContain('title="Attr%20with%20brace%20"');
+    expect(getTemplate(result)).toBe("vue");
+  });
 });
