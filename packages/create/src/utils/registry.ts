@@ -1,16 +1,64 @@
-import { execSync, spawnSync } from "node:child_process";
-
 import { select } from "@inquirer/prompts";
 
 import type { PackageManager } from "../config/index.js";
 import type { SupportedLang } from "../i18n/index.js";
+import { runPackageManagerSync } from "./runPackageManagerSync.js";
 
 const NPM_MIRROR_REGISTRY = "https://registry.npmmirror.com/";
 
-const getUserRegistry = (packageManager: PackageManager, isYarnModern: boolean): string =>
-  execSync(`${packageManager} config get ${isYarnModern ? "npmRegistryServer" : "registry"}`, {
+const INVALID_REGISTRY_CHARS = /[\s"'`<>^|\\]/u;
+
+/**
+ * Check whether a registry is an http(s) URL with a hostname.
+ *
+ * 检查 registry 是否为带主机名的 http(s) URL。
+ *
+ * @param registry - Registry URL to check / 要检查的 registry URL
+ * @returns Whether the registry is valid / registry 是否有效
+ */
+export const isValidRegistry = (registry: string): boolean => {
+  if (!registry || INVALID_REGISTRY_CHARS.test(registry)) return false;
+
+  try {
+    const url = new URL(registry);
+
+    return (url.protocol === "http:" || url.protocol === "https:") && url.hostname.length > 0;
+  } catch {
+    return false;
+  }
+};
+
+const validateRegistry = (registry: string): string => {
+  if (!isValidRegistry(registry)) {
+    throw new Error(
+      `Invalid registry URL: ${JSON.stringify(registry)}. Expected an http(s) URL with a hostname.`,
+    );
+  }
+
+  return registry;
+};
+
+const getUserRegistry = (packageManager: PackageManager, isYarnModern: boolean): string => {
+  const key = isYarnModern ? "npmRegistryServer" : "registry";
+  const { stdout } = runPackageManagerSync(packageManager, ["config", "get", key], {
     encoding: "utf-8",
-  }).trim();
+  });
+
+  return validateRegistry(stdout.toString().trim());
+};
+
+/**
+ * Build the install arguments for a package manager.
+ *
+ * 构建包管理器的安装参数。
+ *
+ * @param registry - Registry URL to pass, or an empty string / 要传入的 registry URL，或空字符串
+ * @returns Install arguments / 安装参数
+ */
+export const getInstallArgs = (registry: string): string[] => [
+  "install",
+  ...(registry ? ["--registry", validateRegistry(registry)] : []),
+];
 
 export const getRegistry = async (
   packageManager: PackageManager,
@@ -18,10 +66,9 @@ export const getRegistry = async (
 ): Promise<string> => {
   const isYarnModern =
     packageManager === "yarn" &&
-    !spawnSync(`${packageManager} --version`, {
-      shell: true,
-    })
+    !runPackageManagerSync(packageManager, ["--version"], { encoding: "utf-8" })
       .stdout.toString()
+      .trim()
       .startsWith("1");
 
   const userRegistry = getUserRegistry(packageManager, isYarnModern);

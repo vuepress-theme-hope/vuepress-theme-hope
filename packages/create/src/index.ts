@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { execSync, spawn } from "node:child_process";
+import { spawn } from "node:child_process";
 import { existsSync, readdirSync } from "node:fs";
 import path from "node:path";
 
@@ -18,7 +18,12 @@ import type { CreateLocale, SupportedLang } from "./i18n/index.js";
 import { getLanguage } from "./i18n/index.js";
 import { createPackageJson } from "./packageJson.js";
 import { createTsConfig } from "./tsconfig.js";
-import { ensureDirExistSync, getRegistry } from "./utils/index.js";
+import {
+  ensureDirExistSync,
+  getInstallArgs,
+  getRegistry,
+  runPackageManagerSync,
+} from "./utils/index.js";
 
 const program = createCommand("create-vuepress-theme-hope");
 
@@ -86,11 +91,12 @@ const postAction = async ({
    * Install deps
    */
   const registry = packageManager === "pnpm" ? "" : await getRegistry(packageManager, lang);
+  const args = getInstallArgs(registry);
 
   console.log(locale.flow.install);
   console.warn(locale.hint.install);
 
-  execSync(`${packageManager} install ${registry ? `--registry ${registry}` : ""}`, {
+  runPackageManagerSync(packageManager, args, {
     cwd,
     stdio: "inherit",
   });
