@@ -114,7 +114,10 @@ defineKotlinPlaygroundConfig({
 });
 ```
 
-Page `@setting` options override the global configuration for the same option.
+`@setting` values are rendered as DOM attributes and read by `kotlin-playground`. The page
+`data-version` takes precedence over the global `version` option. Options that are not DOM
+attributes, such as `server` and callbacks, can only be configured globally with
+`defineKotlinPlaygroundConfig`, not via page `@setting`.
 
 ```ts
 interface KotlinPlaygroundOptions {

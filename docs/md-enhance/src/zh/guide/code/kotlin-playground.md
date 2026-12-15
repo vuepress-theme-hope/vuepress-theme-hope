@@ -103,7 +103,9 @@ defineKotlinPlaygroundConfig({
 });
 ```
 
-页面 `@setting` 中的同名选项会覆盖全局配置。
+`@setting` 中的配置会作为 DOM 属性渲染，并由 `kotlin-playground` 读取。页面中的
+`data-version` 优先于全局配置的 `version`。`server` 和回调等非 DOM 属性选项只能通过
+`defineKotlinPlaygroundConfig` 全局配置，不支持在页面 `@setting` 中设置。
 
 ```ts
 interface KotlinPlaygroundOptions {
