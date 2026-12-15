@@ -71,7 +71,7 @@ export const getPlugins = (
     fields,
     fileTree,
     hint = true,
-    include = true,
+    include = false,
     linksCheck,
     math,
   } = markdownOptions;
