@@ -1,4 +1,4 @@
-import { keys, startsWith } from "@vuepress/helper";
+import { keys } from "@vuepress/helper";
 import type { BlogPluginOptions } from "@vuepress/plugin-blog";
 import { blogPlugin } from "@vuepress/plugin-blog";
 import type { Page, Plugin } from "vuepress/core";
@@ -6,7 +6,7 @@ import type { Page, Plugin } from "vuepress/core";
 import type { ArticleInfoData, ThemeData, ThemePageData } from "../../../shared/index.js";
 import type { BlogOptions } from "../../typings/index.js";
 import { getBlogCategoryCategory, getBlogTagCategory } from "./category.js";
-import { blogFilter } from "./filter.js";
+import { blogFilter, getBlogExcerptFilter, isPageEncrypted } from "./filter.js";
 import { injectBlogBasicInfo } from "./info.js";
 import { getBlogArticleType, getBlogStarType, getBlogTimelineType } from "./type.js";
 
@@ -27,6 +27,7 @@ export const getBlogPlugin = (
 
   const {
     excerpt = true,
+    excerptFilter,
     excerptLength,
     excerptSeparator,
     filter = blogFilter,
@@ -34,8 +35,6 @@ export const getBlogPlugin = (
     ...blogOptions
   } = options === true ? {} : options;
   const encryptedPaths = keys(themeData.encrypt.config ?? {});
-  const isPageEncrypted = ({ path }: Page): boolean =>
-    encryptedPaths.some((key) => startsWith(decodeURI(path), key));
 
   return blogPlugin({
     excerpt,
@@ -44,15 +43,11 @@ export const getBlogPlugin = (
     filter,
     slugify,
 
-    excerptFilter: (page) => {
-      const isEncrypted = isPageEncrypted(page);
-
-      return !isEncrypted && !page.frontmatter.excerpt;
-    },
+    excerptFilter: getBlogExcerptFilter(encryptedPaths, excerptFilter),
 
     getInfo: (page: Page<ThemePageData>) => {
       const info: Partial<ArticleInfoData> = {};
-      const isEncrypted = isPageEncrypted(page);
+      const isEncrypted = isPageEncrypted(page, encryptedPaths);
 
       injectBlogBasicInfo(page, info);
 

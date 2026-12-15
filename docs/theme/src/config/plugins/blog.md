@@ -52,9 +52,11 @@ Its default value is:
   frontmatter.article ?? (Boolean(filePathRelative) && !frontmatter.home);
 ```
 
-@`plugins.blog.excerptFilter` type=`(page: Page) => boolean` default="filter option"
+@`plugins.blog.excerptFilter` type=`(page: Page) => boolean` default=`!frontmatter.excerpt`
 
 Page filter, determine whether the plugin should generate excerpt for it.
+
+Encrypted pages are always skipped, even if the filter returns `true`. By default, pages with a `frontmatter.excerpt` are skipped; providing a custom filter replaces this default.
 
 @`plugins.blog.slugify` type=`(name: string) => string` default=`(name) => name.replace(/ _/g, '-').replace(/[:?*|\\/<>]/g, "").toLowerCase()`
 

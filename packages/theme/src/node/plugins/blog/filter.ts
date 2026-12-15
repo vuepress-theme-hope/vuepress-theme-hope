@@ -1,3 +1,4 @@
+import { startsWith } from "@vuepress/helper";
 import type { Page } from "vuepress/core";
 
 import type {
@@ -20,4 +21,19 @@ export const blogFilter = ({ frontmatter, filePathRelative }: Page<ThemePageData
     (!pageFrontmatter.home && Boolean(filePathRelative));
 
   return isArticle;
+};
+
+export const isPageEncrypted = (page: Page, encryptedPaths: string[]): boolean =>
+  encryptedPaths.some((key) => startsWith(decodeURI(page.path), key));
+
+export const defaultBlogExcerptFilter = ({ frontmatter }: Page<ThemePageData>): boolean =>
+  !frontmatter.excerpt;
+
+export const getBlogExcerptFilter = (
+  encryptedPaths: string[],
+  excerptFilter?: (page: Page<ThemePageData>) => boolean,
+): ((page: Page<ThemePageData>) => boolean) => {
+  const filter = excerptFilter ?? defaultBlogExcerptFilter;
+
+  return (page) => !isPageEncrypted(page, encryptedPaths) && filter(page);
 };
