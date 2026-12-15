@@ -6,6 +6,7 @@ import AutoLink from "@theme-hope/components/base/AutoLink";
 import { useMetaLocale } from "@theme-hope/composables/info/useMetaLocale";
 import { useNavigate } from "@theme-hope/composables/useNavigate";
 import { useRelatedLinks } from "@theme-hope/composables/useRelatedLinks";
+import { resolvePageNavKey } from "@theme-hope/utils/resolvePageNavKey";
 
 import "../../styles/base/page-nav.scss";
 
@@ -18,25 +19,14 @@ export default defineComponent({
     const { prevLink, nextLink } = useRelatedLinks();
 
     useEventListener("keydown", (event): void => {
-      if (event.altKey) {
-        switch (event.key) {
-          case "ArrowRight": {
-            if (nextLink.value) {
-              navigate(nextLink.value.link);
-              event.preventDefault();
-            }
-            break;
-          }
-          case "ArrowLeft": {
-            if (prevLink.value) {
-              navigate(prevLink.value.link);
-              event.preventDefault();
-            }
-            break;
-          }
-          // do nothing for other keys
-          default:
-        }
+      const direction = resolvePageNavKey(event);
+
+      if (direction === "next" && nextLink.value) {
+        navigate(nextLink.value.link);
+        event.preventDefault();
+      } else if (direction === "prev" && prevLink.value) {
+        navigate(prevLink.value.link);
+        event.preventDefault();
       }
     });
 
