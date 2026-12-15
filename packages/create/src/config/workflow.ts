@@ -70,6 +70,8 @@ const getPnpmSetupStep = (version: string | null, workflow: CreateLocale["workfl
 `;
 };
 
+const toPosixPath = (filePath: string): string => filePath.replaceAll("\\", "/");
+
 export const getWorkflowContent = (
   packageManager: PackageManager,
   cwd: string,
@@ -135,13 +137,13 @@ ${packageManagerSetup}
           NODE_OPTIONS: --max_old_space_size=4096
         run: |-
           ${packageManager} run docs:build
-          > ${path.join(dir, ".vuepress/dist/.nojekyll").replaceAll(String.raw`\\`, "/")}
+          > ${toPosixPath(path.join(dir, ".vuepress/dist/.nojekyll"))}
 
       - name: ${workflow.deploy}
         uses: JamesIves/github-pages-deploy-action@v4
         with:
           # ${workflow.deploy}
           branch: gh-pages
-          folder: ${path.join(dir, ".vuepress/dist").replaceAll(String.raw`\\`, "/")}
+          folder: ${toPosixPath(path.join(dir, ".vuepress/dist"))}
 `;
 };
