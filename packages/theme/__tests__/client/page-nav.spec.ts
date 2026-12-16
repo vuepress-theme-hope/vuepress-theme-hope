@@ -169,6 +169,75 @@ describe("page nav", () => {
     wrapper.unmount();
   });
 
+  it("ignores alt + arrow keys when an editable element is focused", async () => {
+    const { client, wrapper } = await mountPageNavClient({
+      page: {
+        path: "/guide/",
+        title: "Guide",
+        frontmatter: { prev: "/guide/intro.html", next: "/guide/usage.html" },
+      },
+    });
+    const input = document.createElement("input");
+
+    document.body.append(input);
+    input.focus();
+
+    const event = new KeyboardEvent("keydown", {
+      altKey: true,
+      cancelable: true,
+      key: "ArrowRight",
+    });
+
+    input.dispatchEvent(event);
+    await flushPromises();
+
+    expect(client.router.currentRoute.value.path).toBe("/guide/");
+    expect(event.defaultPrevented).toBe(false);
+
+    input.remove();
+    wrapper.unmount();
+  });
+
+  it("ignores alt + arrow keys with extra modifiers or prevented events", async () => {
+    const { client, wrapper } = await mountPageNavClient({
+      page: {
+        path: "/guide/",
+        title: "Guide",
+        frontmatter: { prev: "/guide/intro.html", next: "/guide/usage.html" },
+      },
+    });
+
+    for (const init of [
+      { altKey: true, ctrlKey: true, key: "ArrowRight" },
+      { altKey: true, metaKey: true, key: "ArrowRight" },
+      { altKey: true, shiftKey: true, key: "ArrowRight" },
+    ]) {
+      const event = new KeyboardEvent("keydown", {
+        cancelable: true,
+        ...init,
+      });
+
+      globalThis.dispatchEvent(event);
+
+      expect(event.defaultPrevented).toBe(false);
+    }
+
+    const preventedEvent = new KeyboardEvent("keydown", {
+      altKey: true,
+      cancelable: true,
+      key: "ArrowRight",
+    });
+
+    preventedEvent.preventDefault();
+    globalThis.dispatchEvent(preventedEvent);
+    await flushPromises();
+
+    expect(client.router.currentRoute.value.path).toBe("/guide/");
+    expect(preventedEvent.defaultPrevented).toBe(true);
+
+    wrapper.unmount();
+  });
+
   it("renders nothing when both links are disabled", async () => {
     const wrapper = await mountPageNav({
       page: {
