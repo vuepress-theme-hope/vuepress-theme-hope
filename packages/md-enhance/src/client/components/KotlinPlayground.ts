@@ -3,6 +3,8 @@ import { watchImmediate } from "@vueuse/core";
 import type { VNode } from "vue";
 import { computed, defineComponent, h, onMounted, shallowRef } from "vue";
 
+import { useKotlinPlaygroundConfig } from "../helpers/index.js";
+
 import "../styles/kotlin-playground.scss";
 
 export default defineComponent({
@@ -36,6 +38,7 @@ export default defineComponent({
 
   setup(props) {
     const isDarkMode = useDarkMode();
+    const kotlinPlaygroundConfig = useKotlinPlaygroundConfig();
 
     const kotlinPlayground = shallowRef<HTMLDivElement>();
 
@@ -54,7 +57,7 @@ export default defineComponent({
       );
 
       // oxlint-disable-next-line typescript/no-non-null-assertion
-      playground(kotlinPlayground.value!);
+      playground(kotlinPlayground.value!, kotlinPlaygroundConfig);
     };
 
     onMounted(() => {
