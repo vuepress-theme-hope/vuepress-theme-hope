@@ -264,4 +264,23 @@ describe(getWorkflowContent, () => {
       rmSync(cwd, { recursive: true, force: true });
     }
   });
+
+  it("writes POSIX paths when path.join returns Windows separators", () => {
+    const joinSpy = vi
+      .spyOn(path, "join")
+      .mockImplementation((...segments: string[]) => path.win32.join(...segments));
+
+    try {
+      const workflow = getWorkflowContent("pnpm", process.cwd(), String.raw`docs\site`, en);
+      const buildStep = getStepBlock(workflow, en.workflow.build);
+      const deployStep = getStepBlock(workflow, en.workflow.deploy);
+      const inputs = getStepInputs(deployStep);
+
+      expect(buildStep).toContain("> docs/site/.vuepress/dist/.nojekyll");
+      expect(inputs.folder).toBe("docs/site/.vuepress/dist");
+      expect(workflow).not.toContain("\\");
+    } finally {
+      joinSpy.mockRestore();
+    }
+  });
 });
