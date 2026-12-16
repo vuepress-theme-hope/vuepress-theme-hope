@@ -61,7 +61,15 @@ export default defineComponent({
         {
           class: "vp-article-wrapper",
           onClick: (event: MouseEvent) => {
-            if ((event.target as HTMLElement | undefined)?.matches("summary")) return;
+            if (event.defaultPrevented) return;
+
+            const { target } = event;
+
+            if (
+              target instanceof Element &&
+              target.closest("a, button, input, select, textarea, summary")
+            )
+              return;
 
             event.preventDefault();
             void router.push(props.path);
