@@ -1,17 +1,46 @@
 import { execSync } from "node:child_process";
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 import { confirm, select } from "@inquirer/prompts";
 
 import type { CreateLocale, SupportedLang } from "../i18n/index.js";
-import { checkGitInstalled, checkGitRepo, copy, ensureDirExistSync } from "../utils/index.js";
+import {
+  checkGitInstalled,
+  checkGitRepo,
+  copy,
+  ensureDirExistSync,
+  normalizePosixPath,
+} from "../utils/index.js";
 import type { PackageManager, SupportedPreset } from "./config.js";
 import { supportedPresets } from "./config.js";
 import { updateGitIgnore } from "./gitignore.js";
 import { getWorkflowContent } from "./workflow.js";
 
 const __dirname = import.meta.dirname;
+
+const DOCS_DIR_PATTERN = /^(?<indent>[ \t]*)docsDir:[ \t]*(?:"[^"]*"|'[^']*'),$/mu;
+
+const updateThemeDocsDir = (themePath: string, docsDir: string): void => {
+  const content = readFileSync(themePath, { encoding: "utf-8" });
+  let found = false;
+  const updatedContent = content
+    .split("\n")
+    .map((line) => {
+      const match = DOCS_DIR_PATTERN.exec(line);
+
+      if (!match) return line;
+
+      found = true;
+
+      return `${match.groups?.indent ?? ""}docsDir: ${JSON.stringify(docsDir)},`;
+    })
+    .join("\n");
+
+  if (!found) throw new Error(`Failed to find docsDir in ${themePath}`);
+
+  writeFileSync(themePath, updatedContent, { encoding: "utf-8" });
+};
 
 interface TemplateOptions {
   packageManager: PackageManager;
@@ -90,6 +119,12 @@ export const generateTemplate = async ({
       path.resolve(cwd, targetDir, ".vuepress"),
     );
   }
+
+  // Keep the theme's docsDir aligned with the actual docs directory
+  updateThemeDocsDir(
+    path.resolve(cwd, targetDir, ".vuepress/theme.ts"),
+    normalizePosixPath(targetDir),
+  );
 
   // Git related
   let isGitRepo = checkGitRepo(cwd);

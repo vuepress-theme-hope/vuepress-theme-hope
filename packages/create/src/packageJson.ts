@@ -7,18 +7,28 @@ import { input, select } from "@inquirer/prompts";
 import type { PackageManager, SupportedBundler } from "./config/index.js";
 import { packageJSON, supportedBundlers } from "./config/index.js";
 import type { CreateLocale } from "./i18n/typings.js";
-import { PACKAGE_NAME_REG, VERSION_REG, deepAssign } from "./utils/index.js";
+import {
+  PACKAGE_NAME_REG,
+  VERSION_REG,
+  deepAssign,
+  normalizePosixPath,
+  quoteShellArg,
+} from "./utils/index.js";
 
 const getScript = (
   packageManager: PackageManager,
   bundler: "webpack" | "vite",
   dir: string,
-): Record<string, string> => ({
-  "docs:build": `vuepress-${bundler} build ${dir}`,
-  "docs:clean-dev": `vuepress-${bundler} dev ${dir} --clean-cache`,
-  "docs:dev": `vuepress-${bundler} dev ${dir}`,
-  "docs:update-package": `${packageManager === "npm" ? "npx" : `${packageManager} dlx`} vp-update`,
-});
+): Record<string, string> => {
+  const target = quoteShellArg(normalizePosixPath(dir));
+
+  return {
+    "docs:build": `vuepress-${bundler} build ${target}`,
+    "docs:clean-dev": `vuepress-${bundler} dev ${target} --clean-cache`,
+    "docs:dev": `vuepress-${bundler} dev ${target}`,
+    "docs:update-package": `${packageManager === "npm" ? "npx" : `${packageManager} dlx`} vp-update`,
+  };
+};
 
 const getPackageManagerField = (packageManager: PackageManager, cwd: string): string | null => {
   if (packageManager === "npm") return null;

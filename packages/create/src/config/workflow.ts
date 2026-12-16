@@ -4,6 +4,7 @@ import path from "node:path";
 
 import type { PackageManager } from "../config/index.js";
 import type { CreateLocale } from "../i18n/index.js";
+import { quoteShellArg, quoteYamlScalar, toPosixPath } from "../utils/index.js";
 
 const getPackageManagerVersion = (packageManager: PackageManager, cwd: string): string | null => {
   try {
@@ -70,8 +71,6 @@ const getPnpmSetupStep = (version: string | null, workflow: CreateLocale["workfl
 `;
 };
 
-const toPosixPath = (filePath: string): string => filePath.replaceAll("\\", "/");
-
 export const getWorkflowContent = (
   packageManager: PackageManager,
   cwd: string,
@@ -97,6 +96,8 @@ export const getWorkflowContent = (
         run: ${yarnSetup}
 `
         : "";
+  const nojekyllPath = quoteShellArg(toPosixPath(path.join(dir, ".vuepress/dist/.nojekyll")));
+  const deployFolder = quoteYamlScalar(toPosixPath(path.join(dir, ".vuepress/dist")));
 
   return `
 name: ${workflow.name}
@@ -137,13 +138,13 @@ ${packageManagerSetup}
           NODE_OPTIONS: --max_old_space_size=4096
         run: |-
           ${packageManager} run docs:build
-          > ${toPosixPath(path.join(dir, ".vuepress/dist/.nojekyll"))}
+          > ${nojekyllPath}
 
       - name: ${workflow.deploy}
         uses: JamesIves/github-pages-deploy-action@v4
         with:
           # ${workflow.deploy}
           branch: gh-pages
-          folder: ${toPosixPath(path.join(dir, ".vuepress/dist"))}
+          folder: ${deployFolder}
 `;
 };

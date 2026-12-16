@@ -26,6 +26,7 @@ const withProject = async (
   packageManager: "npm" | "pnpm" | "yarn",
   run: (packageJson: Record<string, unknown>) => void,
   packageJson: Record<string, unknown> | null = null,
+  source = "src",
 ): Promise<void> => {
   const cwd = mkdtempSync(path.join(tmpdir(), "create-package-json-"));
 
@@ -38,7 +39,7 @@ const withProject = async (
 
     await createPackageJson({
       cwd,
-      source: "src",
+      source,
       packageManager,
       locale: en,
       bundler: "vite",
@@ -105,5 +106,48 @@ describe(createPackageJson, () => {
     await withProject("npm", (packageJson) => {
       expect(packageJson).not.toHaveProperty("packageManager");
     });
+  });
+
+  it("keeps default scripts unquoted", async () => {
+    await withProject("pnpm", (packageJson) => {
+      expect(packageJson.scripts).toStrictEqual({
+        "docs:build": "vuepress-vite build src",
+        "docs:clean-dev": "vuepress-vite dev src --clean-cache",
+        "docs:dev": "vuepress-vite dev src",
+        "docs:update-package": "pnpm dlx vp-update",
+      });
+    });
+  });
+
+  it("quotes target directories containing spaces in scripts", async () => {
+    await withProject(
+      "pnpm",
+      (packageJson) => {
+        expect(packageJson.scripts).toStrictEqual({
+          "docs:build": 'vuepress-vite build "my docs"',
+          "docs:clean-dev": 'vuepress-vite dev "my docs" --clean-cache',
+          "docs:dev": 'vuepress-vite dev "my docs"',
+          "docs:update-package": "pnpm dlx vp-update",
+        });
+      },
+      null,
+      "my docs",
+    );
+  });
+
+  it("keeps nested target directories as POSIX paths in scripts", async () => {
+    await withProject(
+      "pnpm",
+      (packageJson) => {
+        expect(packageJson.scripts).toStrictEqual({
+          "docs:build": 'vuepress-vite build "my docs/site"',
+          "docs:clean-dev": 'vuepress-vite dev "my docs/site" --clean-cache',
+          "docs:dev": 'vuepress-vite dev "my docs/site"',
+          "docs:update-package": "pnpm dlx vp-update",
+        });
+      },
+      null,
+      String.raw`my docs\site`,
+    );
   });
 });
