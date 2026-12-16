@@ -115,10 +115,7 @@ export const getVueCode = (code: CodeType, config: Partial<CodeDemoOptions>): Co
 
       return `const app=window.document.createElement('div');document.firstElementChild.appendChild(app);const appOptions=${wrapper(
         scriptStr,
-      )};appOptions.template=\`${html.replace(
-        "`",
-        '\\`"',
-      )}\`;window.Vue.createApp(appOptions).mount(app);`;
+      )};appOptions.template=${JSON.stringify(html)};window.Vue.createApp(appOptions).mount(app);`;
     },
   };
 };
