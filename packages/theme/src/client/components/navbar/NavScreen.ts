@@ -29,7 +29,7 @@ const isVisible = (element: HTMLElement): boolean => {
   while (node) {
     const style = globalThis.getComputedStyle(node);
 
-    if (style.display === "none" || style.visibility === "hidden") return false;
+    if (node.inert || style.display === "none" || style.visibility === "hidden") return false;
 
     node = node.parentElement;
   }

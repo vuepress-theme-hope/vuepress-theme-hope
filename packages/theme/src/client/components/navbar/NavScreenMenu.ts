@@ -1,5 +1,5 @@
 import type { PropType, VNode } from "vue";
-import { computed, defineComponent, h, ref, resolveComponent, toRef, watch } from "vue";
+import { computed, defineComponent, h, ref, resolveComponent, toRef, useId, watch } from "vue";
 import { onContentUpdated, useRoute } from "vuepress/client";
 
 import AutoLink from "@theme-hope/components/base/AutoLink";
@@ -33,6 +33,7 @@ export default defineComponent({
     const ariaLabel = computed(() => config.value.ariaLabel ?? config.value.text);
 
     const open = ref(false);
+    const menuId = `vp-nav-screen-menu-${useId()}`;
 
     onContentUpdated(() => {
       open.value = false;
@@ -53,6 +54,8 @@ export default defineComponent({
           type: "button",
           class: ["vp-nav-screen-menu-title", { active: open.value }],
           "aria-label": ariaLabel.value,
+          "aria-expanded": open.value,
+          "aria-controls": menuId,
           onClick: () => {
             open.value = !open.value;
           },
@@ -71,7 +74,9 @@ export default defineComponent({
       h(
         "ul",
         {
+          id: menuId,
           class: ["vp-nav-screen-menu", { hide: !open.value }],
+          ...(open.value ? {} : { inert: true, "aria-hidden": "true" }),
         },
         config.value.children.map((child) =>
           h(

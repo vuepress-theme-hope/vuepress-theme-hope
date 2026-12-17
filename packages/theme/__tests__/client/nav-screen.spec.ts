@@ -125,4 +125,38 @@ describe("nav screen", () => {
 
     wrapper.unmount();
   });
+
+  it("skips inert controls in the dialog focus loop", async () => {
+    const wrapper = await mountTheme({
+      clientConfigs: [darkModeClientConfig],
+      content: defineComponent({
+        setup: () => (): VNode =>
+          h(
+            NavScreen,
+            { show: true },
+            {
+              navScreenTop: () => h("button", { class: "first-focus" }, "First"),
+              navScreenBottom: () =>
+                h("div", [
+                  h("button", { class: "last-focus" }, "Last"),
+                  h("div", { inert: true }, h("button", { class: "inert-focus" }, "Inert")),
+                ]),
+            },
+          ),
+      }),
+    });
+
+    await flushPromises();
+
+    const first = wrapper.find(".first-focus").element as HTMLElement;
+    const last = wrapper.find(".last-focus").element as HTMLElement;
+
+    first.focus();
+    globalThis.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", shiftKey: true }));
+    await flushPromises();
+
+    expect(document.activeElement).toBe(last);
+
+    wrapper.unmount();
+  });
 });
