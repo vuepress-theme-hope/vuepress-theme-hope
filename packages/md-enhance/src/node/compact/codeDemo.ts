@@ -63,7 +63,7 @@ export const mdDemo: PluginSimple = (md) => {
     openRenderer: (tokens, index) => {
       logger.warn("md-demo container is deprecated, you should use preview container instead.");
 
-      return `<MdDemo title="${escapeHtml(tokens[index].info)}" id="md-demo-${index}">\n`;
+      return `<MdDemo title="${escapeHtml(encodeURIComponent(tokens[index].info))}" id="md-demo-${index}">\n`;
     },
     // oxlint-disable-next-line max-params
     codeRenderer: (tokens, index, options, _env, self) =>
