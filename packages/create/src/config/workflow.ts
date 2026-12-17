@@ -77,10 +77,11 @@ export const getWorkflowContent = (
   dir: string,
   { workflow }: CreateLocale,
 ): string => {
-  const currentBranch = execSync("git branch --show-current", {
-    cwd,
-    encoding: "utf-8",
-  }).trim();
+  const currentBranch =
+    execSync("git branch --show-current", {
+      cwd,
+      encoding: "utf-8",
+    }).trim() || "main";
   const resolvedPnpmVersion =
     packageManager === "pnpm" ? getPackageManagerVersion("pnpm", cwd) : null;
   const resolvedYarnVersion =
@@ -105,7 +106,7 @@ name: ${workflow.name}
 on:
   push:
     branches:
-      - ${currentBranch}
+      - ${JSON.stringify(currentBranch)}
 
 permissions:
   contents: write

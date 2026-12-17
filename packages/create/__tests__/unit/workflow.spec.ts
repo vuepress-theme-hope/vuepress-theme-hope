@@ -1,3 +1,4 @@
+import { execSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -8,7 +9,7 @@ import { getWorkflowContent } from "../../src/config/workflow.js";
 import { en } from "../../src/i18n/en.js";
 
 vi.mock(import("node:child_process"), (): Record<string, unknown> => ({
-  execSync: (): string => "main\n",
+  execSync: vi.fn<() => string>(() => "main\n"),
   spawnSync: () => ({ status: 1 }),
 }));
 
@@ -304,5 +305,28 @@ describe(getWorkflowContent, () => {
     expect(buildStep).toContain('> "my docs/site/.vuepress/dist/.nojekyll"');
     expect(inputs.folder).toBe("my docs/site/.vuepress/dist");
     expect(workflow).not.toContain("\\");
+  });
+
+  it.each(["feature/foo", "true", "123", "feature+foo", "feature@foo", "café", "bad branch"])(
+    "quotes the current branch %s as a YAML string",
+    (branch) => {
+      vi.mocked(execSync).mockReturnValueOnce(`${branch}\n`);
+
+      const workflow = getWorkflowContent("npm", process.cwd(), "src", en);
+
+      expect(workflow).toContain(`branches:\n      - ${JSON.stringify(branch)}`);
+      expect(workflow).not.toMatch(/^\s+-\s*$/mu);
+    },
+  );
+
+  it.each([
+    ["", "empty output"],
+    ["\n  \n", "whitespace-only output"],
+  ])("falls back to main for %s", (output) => {
+    vi.mocked(execSync).mockReturnValueOnce(output);
+
+    const workflow = getWorkflowContent("npm", process.cwd(), "src", en);
+
+    expect(workflow).toContain('branches:\n      - "main"');
   });
 });
