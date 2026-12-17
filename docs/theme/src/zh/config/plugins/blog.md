@@ -52,9 +52,11 @@ tag:
   frontmatter.article ?? (Boolean(filePathRelative) && !frontmatter.home);
 ```
 
-@`plugins.blog.excerptFilter` type=`(page: Page) => boolean` default="filter 选项"
+@`plugins.blog.excerptFilter` type=`(page: Page) => boolean` default=`!frontmatter.excerpt`
 
 页面过滤器，此函数用于鉴别插件是否需要生成摘要。
+
+即使过滤器返回 `true`，加密页面也始终会被跳过。默认情况下，带有 `frontmatter.excerpt` 的页面也会被跳过；提供自定义过滤器会替换此默认行为。
 
 @`plugins.blog.slugify` type=`(name: string) => string` default=`(name) => name.replace(/ _/g, '-').replace(/[:?*|\\/<>]/g, "").toLowerCase()`
 
