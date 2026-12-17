@@ -21,25 +21,18 @@ export const useGlobalEncrypt = (): GlobalEncrypt => {
 
   const status = computed(() => {
     const { global = false, admin } = encryptData.value;
+    const tokens = admin?.tokens ?? [];
 
     // Is globally encrypted
-    const isEncrypted = global && Boolean(admin?.tokens.length);
+    const isEncrypted = global && tokens.length > 0;
 
-    const isLocked =
-      // Valid token exists
-      isEncrypted
-        ? storageToken.value
-          ? // oxlint-disable-next-line typescript/no-non-null-assertion
-            encryptData.value.admin!.tokens.every(
-              // None of the token matches
-              (hash) => !compareSync(storageToken.value, hash),
-            )
-          : // oxlint-disable-next-line typescript/no-non-null-assertion
-            encryptData.value.admin!.tokens.every(
-              // None of the token matches
-              (hash) => !compareSync(sessionToken.value, hash),
-            )
-        : false;
+    const hasValidToken = (token: string): boolean =>
+      Boolean(token) && tokens.some((hash) => compareSync(token, hash));
+
+    // A valid token in either storage unlocks the content
+    const isLocked = isEncrypted
+      ? !hasValidToken(storageToken.value) && !hasValidToken(sessionToken.value)
+      : false;
 
     return {
       isEncrypted,
