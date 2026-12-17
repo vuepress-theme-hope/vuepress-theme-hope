@@ -1,5 +1,50 @@
-import { copyFileSync, mkdirSync, readdirSync, statSync } from "node:fs";
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import path from "node:path";
+
+export interface FileChange {
+  path: string;
+  content: string;
+}
+
+/**
+ * Write all file changes, rolling back already written files when a write fails.
+ *
+ * @param changes - File changes to write
+ */
+export const writeFileChanges = (changes: FileChange[]): void => {
+  const backups: { path: string; content: Buffer | null }[] = [];
+
+  try {
+    for (const change of changes) {
+      backups.push({
+        path: change.path,
+        content: existsSync(change.path) ? readFileSync(change.path) : null,
+      });
+
+      writeFileSync(change.path, change.content, { encoding: "utf-8" });
+    }
+  } catch (err) {
+    for (const backup of backups.reverse()) {
+      try {
+        if (backup.content) writeFileSync(backup.path, backup.content);
+        else rmSync(backup.path, { force: true });
+      } catch {
+        // Best-effort rollback, keep the original write error.
+      }
+    }
+
+    throw err;
+  }
+};
 
 export const ensureDirExistSync = (dirPath: string): void => {
   try {

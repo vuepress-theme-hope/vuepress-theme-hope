@@ -1,29 +1,21 @@
 #!/usr/bin/env node
-import { spawn } from "node:child_process";
 import { existsSync, readdirSync } from "node:fs";
 import path from "node:path";
 
-import { confirm, select } from "@inquirer/prompts";
+import { select } from "@inquirer/prompts";
 import { createCommand } from "commander";
 
 import type { PackageManager, SupportedBundler, SupportedPreset } from "./config/index.js";
 import {
   availablePackageManagers,
-  generateTemplate,
   packageJSON,
   supportedBundlers,
   supportedPresets,
 } from "./config/index.js";
+import { addProject, createProject } from "./flow.js";
 import type { CreateLocale, SupportedLang } from "./i18n/index.js";
 import { getLanguage } from "./i18n/index.js";
-import { createPackageJson } from "./packageJson.js";
-import { createTsConfig } from "./tsconfig.js";
-import {
-  ensureDirExistSync,
-  getInstallOptions,
-  getRegistry,
-  runPackageManagerSync,
-} from "./utils/index.js";
+import { ensureDirExistSync } from "./utils/index.js";
 
 const program = createCommand("create-vuepress-theme-hope");
 
@@ -74,72 +66,6 @@ const preAction = async (
   return { lang, locale, packageManager };
 };
 
-interface PostActionOptions {
-  lang: SupportedLang;
-  cwd?: string;
-  locale: CreateLocale;
-  packageManager: PackageManager;
-}
-
-const postAction = async ({
-  cwd = process.cwd(),
-  lang,
-  locale,
-  packageManager,
-}: PostActionOptions): Promise<void> => {
-  /*
-   * Install deps
-   */
-  const { registry, yarnModern } =
-    packageManager === "pnpm"
-      ? { registry: "", yarnModern: false }
-      : await getRegistry(packageManager, lang);
-  const { args, env } = getInstallOptions(packageManager, registry, yarnModern);
-
-  console.log(locale.flow.install);
-  console.warn(locale.hint.install);
-
-  runPackageManagerSync(packageManager, args, {
-    cwd,
-    env,
-    stdio: "inherit",
-  });
-
-  console.log(locale.hint.finish);
-
-  /*
-   * Open dev server
-   */
-
-  if (
-    await confirm({
-      message: locale.question.devServer,
-      default: true,
-    })
-  ) {
-    console.log(locale.flow.devServer);
-
-    await new Promise<void>((resolve, reject) => {
-      const child = spawn(`${packageManager} run docs:dev`, [], {
-        cwd,
-        stdio: "inherit",
-        shell: true,
-      });
-
-      child.on("close", (code) => {
-        if (code === 0) resolve();
-        else reject(new Error(`code: ${code}`));
-      });
-
-      child.on("error", (err) => {
-        reject(new Error(`commandError: ${err}`));
-      });
-    });
-  } else {
-    console.info(locale.hint.devServer(packageManager));
-  }
-};
-
 program
   .description(
     `\
@@ -154,35 +80,19 @@ Generate a new vuepress-theme-hope template
   .option("-p, --preset [preset]", "Preset to use, docs or blog only")
   .argument("<dir>", "Dir to create the template in")
   .action(async (targetDir: string, { bundler, preset }: CreateOptions) => {
-    const workingCWD = path.resolve(process.cwd(), targetDir);
-
     const { lang, locale, packageManager } = await preAction(targetDir, {
       bundler,
       preset,
       add: false,
     });
 
-    await createPackageJson({
+    await createProject({
       bundler,
+      lang,
       locale,
       packageManager,
-      cwd: targetDir,
-      source: "src",
-    });
-    createTsConfig({ cwd: targetDir, source: "src", locale });
-    await generateTemplate({
       preset,
-      lang,
-      locale,
-      packageManager,
-      cwd: workingCWD,
-      targetDir: "src",
-    });
-    await postAction({
-      lang,
-      locale,
-      packageManager,
-      cwd: workingCWD,
+      targetDir,
     });
   });
 
@@ -211,24 +121,14 @@ Add vuepress-theme-hope template in <dir> under current project
       add: true,
     });
 
-    await createPackageJson({
+    await addProject({
       bundler,
-      packageManager,
-      locale,
-      source: targetDir,
-    });
-
-    createTsConfig({ source: targetDir, locale });
-
-    await generateTemplate({
-      packageManager,
       lang,
       locale,
+      packageManager,
       preset,
       targetDir,
     });
-
-    await postAction({ lang, locale, packageManager });
   });
 
 program.version(packageJSON.version);

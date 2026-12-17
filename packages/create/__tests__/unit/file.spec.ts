@@ -1,10 +1,10 @@
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { copy, copyDir, copyFile } from "../../src/utils/file.js";
+import { copy, copyDir, copyFile, writeFileChanges } from "../../src/utils/file.js";
 
 const createTempDir = (): string => mkdtempSync(path.join(tmpdir(), "create-theme-hope-"));
 
@@ -61,6 +61,34 @@ describe("file utils", () => {
       expect(() => copyFile(srcFile, targetFile)).toThrow(/ENOENT/u);
     } finally {
       rmSync(root, { recursive: true, force: true });
+    }
+  });
+});
+
+describe(writeFileChanges, () => {
+  it("rolls back written files when a later write fails", () => {
+    const cwd = createTempDir();
+
+    try {
+      const existingPath = path.join(cwd, "existing.json");
+      const newPath = path.join(cwd, "new.json");
+      const missingDirPath = path.join(cwd, "missing", "failure.json");
+
+      writeFileSync(existingPath, "original\n");
+
+      expect(() => {
+        writeFileChanges([
+          { path: newPath, content: "created\n" },
+          { path: existingPath, content: "updated\n" },
+          { path: missingDirPath, content: "never written\n" },
+        ]);
+      }).toThrow(/ENOENT/u);
+
+      expect(existsSync(newPath)).toBe(false);
+      expect(readFileSync(existingPath, "utf-8")).toBe("original\n");
+      expect(existsSync(missingDirPath)).toBe(false);
+    } finally {
+      rmSync(cwd, { force: true, recursive: true });
     }
   });
 });
