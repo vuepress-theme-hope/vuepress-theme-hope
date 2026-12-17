@@ -23,6 +23,7 @@ permissions:
 jobs:
   publish:
     name: Publish packages
+    if: ${{ github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     steps:
       - name: Check if user is allowed to push new release
