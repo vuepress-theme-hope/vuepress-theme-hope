@@ -42,7 +42,7 @@
     "dev": "pnpm build --watch"
   },
   "dependencies": {
-    "@inquirer/prompts": "^9.0.0",
+    "@inquirer/prompts": "^10.0.1",
     "commander": "^15.1.0",
     "jsonc-parser": "^3.3.1"
   },

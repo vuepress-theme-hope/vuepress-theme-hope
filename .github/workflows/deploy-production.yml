@@ -23,7 +23,7 @@ jobs:
       - name: Install pnpm
         uses: pnpm/setup@v3
         with:
-          runtime: node@^26.13.0
+          runtime: node@^26.15.1
 
       - name: Install deps
         run: pnpm ci
@@ -77,7 +77,7 @@ jobs:
       - name: Install pnpm
         uses: pnpm/setup@v3
         with:
-          runtime: node@^26.13.0
+          runtime: node@^26.15.1
 
       - name: Install deps
         run: pnpm ci
@@ -125,7 +125,7 @@ jobs:
       - name: Install pnpm
         uses: pnpm/setup@v3
         with:
-          runtime: node@^26.13.0
+          runtime: node@^26.15.1
 
       - name: Install deps
         run: pnpm ci
@@ -186,7 +186,7 @@ jobs:
       - name: Install pnpm
         uses: pnpm/setup@v3
         with:
-          runtime: node@^26.13.0
+          runtime: node@^26.15.1
 
       - name: Install deps
         run: pnpm ci

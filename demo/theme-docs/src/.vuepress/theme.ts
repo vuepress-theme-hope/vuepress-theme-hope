@@ -145,7 +145,6 @@ export default hopeTheme(
         appendBase: true,
         apple: {
           icon: "/assets/icon/apple-icon-152.png",
-          statusBarColor: "black",
         },
 
         manifest: {
