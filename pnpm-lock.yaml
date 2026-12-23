@@ -421,7 +421,6 @@ overrides:
   glob@>=9.0.0 <14.0.2: 14.0.9
   katex@>=0.11.0 <0.18.2: 0.19.1
   minimatch@>=7.0.0 <11.0.10: 11.0.12
-  rolldown@>=1.5.0 <1.5.1: 1.5.1
   tar@>=7.0.0 <8.0.2: 8.1.8
 
 importers:
@@ -8480,7 +8479,7 @@ packages:
     peerDependencies:
       '@volar/typescript': ~2.4.0
       '@vue/language-core': ^3.2.0
-      rolldown: 1.5.1
+      rolldown: ^1.5.0
       tsrs: ~7.1.0
       typescript: ^5.0.0 || ^6.0.0 || ~7.0.0 || ~7.1.0
       vue-tsc: ^3.2.0
@@ -9399,7 +9398,7 @@ packages:
       '@rspack/core': '*'
       bun-types-no-globals: '*'
       esbuild: '*'
-      rolldown: 1.5.1
+      rolldown: '*'
       rollup: '*'
       unloader: '*'
       vite: '*'
