@@ -76,14 +76,14 @@
     "@vuepress/plugin-sass-palette": "catalog:vuepress",
     "@vueuse/core": "catalog:range",
     "balloon-css": "catalog:range",
-    "js-yaml": "^5.6.0",
+    "js-yaml": "^5.6.1",
     "vue": "catalog:range",
     "vuepress-shared": "workspace:*"
   },
   "devDependencies": {
     "@types/babel__core": "7.20.5",
     "@vuepress/bundler-vite": "catalog:vuepress",
-    "markdown-it": "15.0.3"
+    "markdown-it": "15.2.0"
   },
   "peerDependencies": {
     "@vue/repl": "^4.1.1",
