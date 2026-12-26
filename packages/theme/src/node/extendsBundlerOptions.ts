@@ -59,5 +59,9 @@ export const extendsBundlerOptions = (bundlerOptions: unknown, app: App, custom 
 
   addViteOptimizeDepsInclude(bundlerOptions, app, "@vueuse/core", true);
   addViteOptimizeDepsExclude(bundlerOptions, app, "@theme-hope");
-  addViteSsrNoExternal(bundlerOptions, app, ["@vuepress/helper", "vuepress-shared"]);
+  addViteSsrNoExternal(bundlerOptions, app, [
+    "@vuepress/helper",
+    "@vuepress/theme-helper",
+    "vuepress-shared",
+  ]);
 };
