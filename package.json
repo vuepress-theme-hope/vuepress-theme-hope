@@ -31,13 +31,14 @@
     "test": "vitest --coverage"
   },
   "devDependencies": {
-    "@lerna-lite/cli": "5.9.2",
-    "@lerna-lite/publish": "5.9.2",
+    "@lerna-lite/cli": "5.10.0",
+    "@lerna-lite/publish": "5.10.0",
     "@mr-hope/tsconfig": "0.0.4",
     "@mr-hope/verify-commit-message": "0.1.2",
     "@types/node": "22.20.8",
     "@types/webpack-env": "1.18.8",
     "@vitest/coverage-istanbul": "5.1.2",
+    "@vue/content-mapper": "4.0.0-alpha.20",
     "@vue/test-utils": "catalog:",
     "@vuepress/test-utils": "catalog:vuepress",
     "conventional-changelog-conventionalcommits": "10.4.3",
@@ -49,14 +50,14 @@
     "oxc-config-hope": "0.3.16",
     "oxfmt": "0.84.0",
     "oxlint": "1.99.0",
-    "oxlint-tsgolint": "7.1.2000",
     "picocolors": "1.1.1",
     "publint": "0.3.25",
     "rimraf": "6.1.6",
     "serve": "14.2.8",
-    "stylelint": "18.2.0",
+    "stylelint": "18.3.0",
     "stylelint-config-hope": "13.0.1",
-    "tsdown": "0.23.11",
+    "tsdown": "0.23.13",
+    "tsrs": "^7.1.0",
     "typescript": "catalog:",
     "unrun": "0.3.1",
     "vite": "8.3.8",
@@ -76,7 +77,7 @@
   "devEngines": {
     "packageManager": {
       "name": "pnpm",
-      "version": "12.30.1",
+      "version": "12.31.0",
       "onFail": "download"
     },
     "runtime": {

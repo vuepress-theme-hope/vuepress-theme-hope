@@ -114,13 +114,23 @@ export const tsdownConfig = (
             )
         : entryOptions;
 
+  const dtsOptions =
+    dts &&
+    ({
+      ...(typeof dts === "object" ? dts : {}),
+      tsgo: {
+        ...(typeof dts === "object" ? dts.tsgo : {}),
+        runExternalCode: true,
+      },
+    } as const);
+
   return defineConfig({
     clean: !isProduction,
     entry,
     format: "esm",
     outDir: "./dist",
     sourcemap: true,
-    dts,
+    dts: dtsOptions,
     minify: isProduction,
     target: ["node20.19", "chrome107", "edge107", "firefox104", "safari16"],
     platform,

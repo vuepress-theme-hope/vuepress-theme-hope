@@ -1,5 +1,5 @@
 import { deepAssign, endsWith, entries, isPlainObject, keys } from "@vuepress/helper";
-import type { CompilerOptions } from "typescript";
+import type { CompilerOptions } from "typescript/sync";
 
 import type {
   PlaygroundData,
