@@ -27,7 +27,7 @@ export default defineComponent({
   props: {
     /** Hero text */
     text: {
-      type: String,
+      type: [String, null],
       required: true,
     },
 

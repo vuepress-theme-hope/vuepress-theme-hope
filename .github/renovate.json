@@ -22,7 +22,7 @@
     },
     {
       "groupName": "oxc",
-      "matchPackageNames": ["oxc-config-hope", "oxfmt", "oxlint", "oxlint-tsgolint"]
+      "matchPackageNames": ["oxc-config-hope", "oxfmt", "oxlint", "tsrs"]
     },
     {
       "matchPackageNames": ["!vite", "!vuepress", "!@vuepress/**", "!vuepress-**"]

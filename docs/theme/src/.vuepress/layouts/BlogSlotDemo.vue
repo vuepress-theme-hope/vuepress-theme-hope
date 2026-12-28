@@ -38,10 +38,6 @@ const locale = useLocale({
       <div class="slot-demo-block">infoAfter {{ locale.slot }}</div>
     </template>
 
-    <template #tocAfter>
-      <div class="slot-demo-block">tocAfter {{ locale.slot }}</div>
-    </template>
-
     <template #sidebarTop>
       <div class="slot-demo-block">sidebarTop {{ locale.slot }}</div>
     </template>

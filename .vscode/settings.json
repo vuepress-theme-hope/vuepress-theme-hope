@@ -139,6 +139,8 @@
     "weibo",
     "zhihu"
   ],
+  "js/ts.contentMappers.enabled": true,
+  "js/ts.tsdk.path": "node_modules/typescript/lib",
   "markdown.validate.enabled": true,
   "search.exclude": {
     "**/node_modules": true,

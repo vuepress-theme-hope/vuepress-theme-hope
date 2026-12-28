@@ -1,6 +1,5 @@
 // oxlint-disable vitest/max-expects
 import MarkdownIt from "markdown-it";
-import type { CompilerOptions } from "typescript";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -242,10 +241,7 @@ const other = "hello world";
   describe(getTypescriptPlaygroundHash, () => {
     // Settings are parsed from JSON, where enum options can be written as names
     const getQuery = (compilerOptions: Record<string, unknown>): string => {
-      const [query] = getTypescriptPlaygroundHash(
-        "let x = 1",
-        compilerOptions as CompilerOptions,
-      ).split("#code/");
+      const [query] = getTypescriptPlaygroundHash("let x = 1", compilerOptions).split("#code/");
 
       return query;
     };

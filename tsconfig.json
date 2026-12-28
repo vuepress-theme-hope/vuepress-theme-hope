@@ -6,5 +6,15 @@
     },
     "types": ["vuepress/client-types", "vite/client", "webpack-env"]
   },
+  "contentMappers": [
+    {
+      "package": "@vue/content-mapper",
+      "extensions": [".vue"],
+      "include": ["./docs/**/src/**/*", "./demo/**/src/**/*", "./packages/**/src/**/*"],
+      "options": {
+        "target": 3.5
+      }
+    }
+  ],
   "include": ["**/*.ts", "**/*.vue", "**/.vuepress/**/*.ts", "**/.vuepress/**/*.vue"]
 }

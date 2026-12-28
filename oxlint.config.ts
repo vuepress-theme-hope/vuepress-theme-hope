@@ -1,4 +1,16 @@
+import path from "node:path";
+import process from "node:process";
+
 import { defineHopeConfig } from "oxc-config-hope/oxlint";
+
+// Use the tsrs-lint backend so TypeScript 7.1 content mappers run with
+// --runExternalCode while oxlint still uses its normal resolver config.
+process.env.OXLINT_TSGOLINT_PATH ??= path.resolve(
+  import.meta.dirname,
+  "node_modules/.bin",
+  process.platform === "win32" ? "tsrs-lint.cmd" : "tsrs-lint",
+);
+process.env.TSRS_LINT_RUN_EXTERNAL_CODE ??= "1";
 
 export default defineHopeConfig(
   {

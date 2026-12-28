@@ -24,7 +24,7 @@ jobs:
           - rspack
         # Releases test every supported Node.js version on every OS,
         # other events only need the latest Node.js version on Linux.
-        node: ${{ fromJSON(inputs.full-matrix && '[22, 24, 26]' || '[26]') }}
+        node: ${{ fromJSON(inputs.full-matrix && '["22.24.0", "24.24.0", "26.15.1"]' || '["26.15.1"]') }}
         os: ${{ fromJSON(inputs.full-matrix && '["ubuntu-latest", "windows-latest", "macos-latest"]' || '["ubuntu-latest"]') }}
     runs-on: ${{ matrix.os }}
     steps:

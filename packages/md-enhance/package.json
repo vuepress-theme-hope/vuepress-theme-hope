@@ -83,7 +83,7 @@
   "devDependencies": {
     "@types/babel__core": "7.20.5",
     "@vuepress/bundler-vite": "catalog:vuepress",
-    "markdown-it": "15.2.0"
+    "markdown-it": "15.2.1"
   },
   "peerDependencies": {
     "@vue/repl": "^4.1.1",
@@ -92,7 +92,7 @@
     "sass": "catalog:range",
     "sass-embedded": "catalog:range",
     "sass-loader": "catalog:range",
-    "typescript": "^6.0.2",
+    "typescript": "^7.0.0",
     "vuepress": "catalog:vuepress"
   },
   "peerDependenciesMeta": {

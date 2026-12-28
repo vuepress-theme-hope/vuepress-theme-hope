@@ -1,5 +1,5 @@
 import { theme } from "@docs/shared";
-import { ModuleResolutionKind } from "typescript";
+import { ModuleResolutionKind } from "typescript/sync";
 import { getRecentUpdatedArticles } from "vuepress-theme-hope/presets/getRecentUpdatedArticles.js";
 import { getSlides } from "vuepress-theme-hope/presets/getSlides.js";
 import { getDirname, path } from "vuepress/utils";
@@ -182,7 +182,7 @@ export default theme(
           twoslashOptions: {
             compilerOptions: {
               /* bundler */
-              moduleResolution: ModuleResolutionKind.Bundler,
+              moduleResolution: ModuleResolutionKind.Bundler as never,
             },
           },
         },
