@@ -9118,12 +9118,12 @@ packages:
     resolution: {integrity: sha512-PLvwBVHOkT+I3o03s88ZTNf9xid1+7kS5qGKxIXUsC8iEfpmvRYCzptLiajDcpbS8tVmMUlAFQk9NdgF1UUQWA==}
     engines: {node: '>=6'}
 
-  tar@8.1.12:
-    resolution: {integrity: sha512-4XjYPYgLAbjmPxcXv/3CNUO3aNJ17yVhYGbGLlI7ZUnT9BU8Jy24Vs1+6IhLzx3DGPdTom1SNkuvvXblX4CH2w==}
-    engines: {node: '>=22'}
-
   tar@8.1.8:
     resolution: {integrity: sha512-VXHSeNtzzt82VTI7WeGKcCtH1KiYYYcGk6aghfJpVlIlqxzM6TV9oI7cgJede3gEOkUMDHXBQZ8vnvr7ztvSLw==}
+    engines: {node: '>=22'}
+
+  tar@8.2.3:
+    resolution: {integrity: sha512-we+Kl9CewW7UKfWyucbG0RaTM19pAroyV7nb1+/nW39rv04rj3Re08IAdsSACxGDbQLWbwTDuToWT0nWVJHBeQ==}
     engines: {node: '>=22'}
 
   temp-dir@2.0.0:
@@ -11303,7 +11303,7 @@ snapshots:
       npm-registry-fetch: 19.1.1(supports-color@11.0.0)
       pacote: 21.5.3(supports-color@11.0.0)
       ssri: 13.0.1
-      tar: 8.1.12
+      tar: 8.2.3
       verkit: 0.5.0
     transitivePeerDependencies:
       - '@lerna-lite/exec'
@@ -18875,9 +18875,9 @@ snapshots:
 
   tapable@2.3.6: {}
 
-  tar@8.1.12: {}
-
   tar@8.1.8: {}
+
+  tar@8.2.3: {}
 
   temp-dir@2.0.0: {}
 
